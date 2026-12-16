@@ -76,11 +76,25 @@ def detect_speech_spans(
             merged[-1] = (merged[-1][0], max(merged[-1][1], b_abs))
         else:
             merged.append((a_abs, b_abs))
+    merged = drop_trailing_noise_spans(merged)
     # Preserve natural breathing room at video head and tail so opening/closing don't feel abrupt
     if merged:
         merged[0] = (round(max(clip_start, merged[0][0] - head_pad), 3), merged[0][1])
         merged[-1] = (merged[-1][0], round(min(clip_end, merged[-1][1] + tail_pad), 3))
     return merged
+
+
+def drop_trailing_noise_spans(spans: List[Tuple[float, float]]) -> List[Tuple[float, float]]:
+    """Drop tiny trailing spans after a long silence (end click/noise at file end).
+
+    Without this, a 0.1-0.3s noise blip after several seconds of silence is
+    treated as the last speech span, tail_pad is capped by clip_end, and the
+    intended closing pause disappears.
+    """
+    spans = list(spans)
+    while len(spans) > 1 and spans[-1][1] - spans[-1][0] < 0.30 and spans[-1][0] - spans[-2][1] > 1.0:
+        spans.pop()
+    return spans
 
 
 def smart_cut(

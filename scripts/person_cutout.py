@@ -25,16 +25,54 @@ def ensure_segmenter_model(model_dir: Path) -> Path:
     return model_path
 
 
-def _create_segmenter(model_path: Path):
-    import mediapipe as mp
-    from mediapipe.tasks import python as mp_python
-    from mediapipe.tasks.python import vision
+class _LiteRTSegmenter:
+    """Fallback: run the same selfie_multiclass tflite model via LiteRT CPU.
 
-    opts = vision.ImageSegmenterOptions(
-        base_options=mp_python.BaseOptions(model_asset_path=str(model_path)),
-        output_confidence_masks=True,
-    )
-    return mp, vision.ImageSegmenter.create_from_options(opts)
+    Needed in sandboxes without libEGL/libGLESv2, where MediaPipe's C library
+    cannot load. Input is float32 RGB in [0, 1] at 256x256; output is
+    per-class logits, softmaxed here into background/hair probabilities.
+    """
+
+    def __init__(self, model_path: Path):
+        from ai_edge_litert.interpreter import Interpreter
+
+        self._it = Interpreter(model_path=str(model_path))
+        self._it.allocate_tensors()
+        self._inp = self._it.get_input_details()[0]["index"]
+        self._out = self._it.get_output_details()[0]["index"]
+
+    def predict_bg_hair(self, rgb_sub):
+        import cv2
+        import numpy as np
+
+        small = cv2.resize(rgb_sub, (256, 256), interpolation=cv2.INTER_AREA)
+        arr = (small.astype(np.float32) / 255.0)[None]
+        self._it.set_tensor(self._inp, arr)
+        self._it.invoke()
+        logits = self._it.get_tensor(self._out)[0].astype(np.float32)
+        logits -= logits.max(axis=2, keepdims=True)
+        exp = np.exp(logits)
+        prob = exp / exp.sum(axis=2, keepdims=True)
+        h, w = rgb_sub.shape[:2]
+        bg = cv2.resize(prob[:, :, 0], (w, h), interpolation=cv2.INTER_LINEAR)
+        hair = cv2.resize(prob[:, :, 1], (w, h), interpolation=cv2.INTER_LINEAR)
+        return bg, hair
+
+
+def _create_segmenter(model_path: Path):
+    try:
+        import mediapipe as mp
+        from mediapipe.tasks import python as mp_python
+        from mediapipe.tasks.python import vision
+
+        opts = vision.ImageSegmenterOptions(
+            base_options=mp_python.BaseOptions(model_asset_path=str(model_path)),
+            output_confidence_masks=True,
+        )
+        return mp, vision.ImageSegmenter.create_from_options(opts)
+    except Exception as e:
+        print(f"[cutout] MediaPipe segmenter unavailable ({e}); falling back to LiteRT CPU")
+        return None, _LiteRTSegmenter(model_path)
 
 
 def _segment_rgb_to_rgba(mp, seg, rgb_arr, out_w: int, out_h: int):
@@ -49,10 +87,13 @@ def _segment_rgb_to_rgba(mp, seg, rgb_arr, out_w: int, out_h: int):
     y0 = 0
     sub = rgb_arr[y0:y0 + crop_h, x0:x0 + crop_w]
 
-    res = seg.segment(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(sub)))
-    # Multi-class model: class 0 = background; class 1 = hair; 2..5 = body, face, clothes, accessories
-    bg_prob = res.confidence_masks[0].numpy_view()
-    hair_prob = res.confidence_masks[1].numpy_view()
+    if mp is None:
+        bg_prob, hair_prob = seg.predict_bg_hair(sub)
+    else:
+        res = seg.segment(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(sub)))
+        # Multi-class model: class 0 = background; class 1 = hair; 2..5 = body, face, clothes, accessories
+        bg_prob = res.confidence_masks[0].numpy_view()
+        hair_prob = res.confidence_masks[1].numpy_view()
     if bg_prob.ndim == 3:
         bg_prob = bg_prob[:, :, 0]
     if hair_prob.ndim == 3:
@@ -99,18 +140,21 @@ def render_cutout_video(
     Image.new("RGBA", (out_w, out_h), (0, 0, 0, 0)).save(blank)
 
     cap = cv2.VideoCapture(str(input_mp4))
-    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 1
+    src_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 1
     src_fps = float(cap.get(cv2.CAP_PROP_FPS)) or float(fps)
+    # Output sequence is played at `fps`; map each output frame to the source
+    # frame at the same timestamp so PiP timing/fade stay in sync even when
+    # the source frame rate is not exactly `fps` (e.g. 29.87 vs 30).
+    total_frames = int(round(src_frames / src_fps * fps))
 
-    # Precompute which frame indices fall inside cutaway intervals
     last_rgba = None
     active_count = 0
+    last_src_idx = -1
+    bgr = None
     for f in range(total_frames):
-        ok, bgr = cap.read()
-        if not ok:
-            break
-        t = f / src_fps
-        in_cut = any(s <= t < e for s, e in intervals)
+        t = f / float(fps)
+        active = next(((s, e) for s, e in intervals if s <= t < e), None)
+        in_cut = active is not None
         dst = out_dir / f"cut_{f:05d}.png"
         if not in_cut:
             if dst.exists():
@@ -120,9 +164,20 @@ def render_cutout_video(
             continue
         # Run segmentation every 2 frames (15fps matte on 30fps video — super fast & smooth)
         if last_rgba is None or (f % 2 == 0):
+            src_idx = min(src_frames - 1, int(round(t * src_fps)))
+            if src_idx != last_src_idx:
+                cap.set(cv2.CAP_PROP_POS_FRAMES, src_idx)
+                ok, bgr = cap.read()
+                if not ok:
+                    break
+                last_src_idx = src_idx
             rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
             last_rgba = _segment_rgb_to_rgba(mp, seg, rgb, out_w, out_h)
-            Image.fromarray(last_rgba, mode="RGBA").save(dst)
+            fade = min(1.0, (t - active[0]) / 0.14, (active[1] - t) / 0.14)
+            out_rgba = last_rgba.copy()
+            if fade < 1.0:
+                out_rgba[:, :, 3] = (out_rgba[:, :, 3].astype(np.float32) * max(0.0, fade)).astype(np.uint8)
+            Image.fromarray(out_rgba, mode="RGBA").save(dst)
             active_count += 1
         else:
             prev = out_dir / f"cut_{f - 1:05d}.png"

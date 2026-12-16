@@ -55,11 +55,18 @@ def write_srt(beats: list, out_srt: Path) -> None:
     out_srt.write_text("\n".join(lines), encoding="utf-8")
 
 
+def launch_chromium(playwright):
+    exe = os.environ.get("VIDEO2SHORT_CHROMIUM")
+    if exe:
+        return playwright.chromium.launch(executable_path=exe)
+    return playwright.chromium.launch()
+
+
 def has_playwright_chromium() -> bool:
     try:
         from playwright.sync_api import sync_playwright  # type: ignore
         with sync_playwright() as p:
-            b = p.chromium.launch()
+            b = launch_chromium(p)
             b.close()
         return True
     except Exception:
@@ -285,13 +292,17 @@ def render_frame_pillow(t: float, plan: dict, font_path: Path) -> Image.Image:
         cov_txt = str(cov["text"])
         cov_fs = min(82, int(820 / max(1, len(cov_txt))))
         f_cov = ImageFont.truetype(str(font_path), cov_fs)
-        draw.rounded_rectangle([64, 418, 1016, 582], radius=28, fill=(51, 37, 29, 230), outline=(249, 196, 66, 255), width=5)
+        cov_y = int(cov.get("y", 418))
+        cov_op = max(0.0, min(1.0, (float(cov.get("duration", 0.45)) - t) / 0.12))
+        def _a(rgba):
+            return rgba[:3] + (int(rgba[3] * cov_op),)
+        draw.rounded_rectangle([64, cov_y, 1016, cov_y + 164], radius=28, fill=_a((51, 37, 29, 230)), outline=_a((249, 196, 66, 255)), width=5)
         cb = draw.textbbox((0, 0), cov_txt, font=f_cov)
-        draw.text((540 - (cb[2] - cb[0]) // 2, 500 - (cb[3] - cb[1]) // 2 - cb[1] // 2), cov_txt, fill=(249, 196, 66, 255), font=f_cov)
+        draw.text((540 - (cb[2] - cb[0]) // 2, cov_y + 82 - (cb[3] - cb[1]) // 2 - cb[1] // 2), cov_txt, fill=_a((249, 196, 66, 255)), font=f_cov)
         if cov.get("sub"):
-            draw.rounded_rectangle([240, 596, 840, 652], radius=28, fill=(183, 89, 27, 255))
+            draw.rounded_rectangle([240, cov_y + 178, 840, cov_y + 234], radius=28, fill=_a((183, 89, 27, 255)))
             sb = draw.textbbox((0, 0), str(cov["sub"]), font=f_sub)
-            draw.text((540 - (sb[2] - sb[0]) // 2, 606), str(cov["sub"]), fill=(255, 255, 255, 255), font=f_sub)
+            draw.text((540 - (sb[2] - sb[0]) // 2, cov_y + 188), str(cov["sub"]), fill=_a((255, 255, 255, 255)), font=f_sub)
 
     for bn in plan.get("banners") or []:
         if float(bn["start"]) <= t < float(bn["end"]):
@@ -299,11 +310,12 @@ def render_frame_pillow(t: float, plan: dict, font_path: Path) -> Image.Image:
             bn_txt = str(bn.get("text", ""))
             bn_fs = min(80, int(840 / max(1, len(bn_txt))))
             f_bn = ImageFont.truetype(str(font_path), bn_fs)
-            draw.rectangle([0, 840, W, 1052], fill=(51, 37, 29, 235))
-            draw.rectangle([0, 840, W, 848], fill=(249, 196, 66, 255))
-            draw.rectangle([0, 1044, W, 1052], fill=(183, 89, 27, 255))
+            bn_y = int(bn.get("y", 840))
+            draw.rectangle([0, bn_y, W, bn_y + 212], fill=(51, 37, 29, 235))
+            draw.rectangle([0, bn_y, W, bn_y + 8], fill=(249, 196, 66, 255))
+            draw.rectangle([0, bn_y + 204, W, bn_y + 212], fill=(183, 89, 27, 255))
             bb = draw.textbbox((0, 0), bn_txt, font=f_bn)
-            draw.text((540 - (bb[2] - bb[0]) // 2, 946 - (bb[3] - bb[1]) // 2 - bb[1] // 2), bn_txt, fill=(249, 196, 66, 255), font=f_bn)
+            draw.text((540 - (bb[2] - bb[0]) // 2, bn_y + 106 - (bb[3] - bb[1]) // 2 - bb[1] // 2), bn_txt, fill=(249, 196, 66, 255), font=f_bn)
 
     for st in plan.get("stickers") or []:
         if float(st["start"]) <= t < float(st["end"]):
@@ -575,7 +587,7 @@ def build_audio_mix(base_mp4: Path, plan: dict, dur: float, work_dir: Path) -> P
     return master_wav
 
 
-def render_preview_sheet(base_mp4: Path, plan: dict, dur: float, out_png: Path, renderer: str, font_path: Path) -> None:
+def render_preview_sheet(base_mp4: Path, plan: dict, dur: float, out_png: Path, renderer: str, font_path: Path, input_mp4: Path | None = None) -> None:
     ffmpeg = get_ffmpeg()
     times = [0.0, dur * 0.28, dur * 0.60, max(0.0, dur - 0.5)]
     cutaways = plan.get("cutaways") or []
@@ -590,7 +602,7 @@ def render_preview_sheet(base_mp4: Path, plan: dict, dur: float, out_png: Path, 
         if renderer == "playwright":
             from playwright.sync_api import sync_playwright  # type: ignore
             pw_ctx = sync_playwright().start()
-            browser = pw_ctx.chromium.launch()
+            browser = launch_chromium(pw_ctx)
             page = browser.new_page(viewport={"width": W, "height": H})
             page.goto((ROOT / "templates/overlay.html").as_uri())
             page.evaluate("() => document.fonts.ready")
@@ -616,7 +628,7 @@ def render_preview_sheet(base_mp4: Path, plan: dict, dur: float, out_png: Path, 
                         cut_p = tdir / f"cutout_{i}.png"
                         run_cmd([
                             mp_py, str(ROOT / "scripts/person_cutout.py"),
-                            "--input", str(base_mp4), "--intervals-json", "[]",
+                            "--input", str(input_mp4 or base_mp4), "--intervals-json", "[]",
                             "--out-dir", str(cut_p), "--model-dir", str(ROOT / "assets/models"),
                             "--single-time", f"{t:.2f}", "--width", "400", "--height", "534",
                         ])
@@ -656,7 +668,7 @@ def render_overlay_sequence(total_frames: int, plan: dict, work_dir: Path, rende
     if renderer == "playwright":
         from playwright.sync_api import sync_playwright  # type: ignore
         with sync_playwright() as p:
-            browser = p.chromium.launch()
+            browser = launch_chromium(p)
             page = browser.new_page(viewport={"width": W, "height": H})
             page.goto((ROOT / "templates/overlay.html").as_uri())
             page.evaluate("() => document.fonts.ready")
@@ -726,7 +738,7 @@ def render_short(
         base_mp4, dur = build_base_video(input_mp4, plan, work_dir)
         if preview_only:
             out_png = preview_out or out_mp4.with_suffix(".preview.png")
-            render_preview_sheet(base_mp4, plan, dur, out_png, chosen, font_path)
+            render_preview_sheet(base_mp4, plan, dur, out_png, chosen, font_path, input_mp4=input_mp4)
             return
 
         total_frames = max(1, int(round(dur * FPS)))
@@ -756,12 +768,13 @@ def render_short(
                 "-i", str(master_wav),
                 "-filter_complex",
                 f"[0:v][1:v]overlay=0:0:format=auto:shortest=1[with_ov];"
-                f"[with_ov][2:v]overlay={W - 400}:{H - 534}:format=auto:shortest=1[outv]",
+                f"[with_ov][2:v]overlay={W - 400}:{H - 534}:format=auto:shortest=1,tpad=stop_mode=clone:stop_duration=1,scale=in_range=auto:out_range=tv,format=yuv420p[outv]",
                 "-map", "[outv]", "-map", "3:a:0",
                 "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
+                "-color_range", "tv", "-colorspace", "bt709", "-color_trc", "bt709", "-color_primaries", "bt709",
                 "-movflags", "+faststart",
                 "-c:a", "aac", "-b:a", "192k", "-ac", "2",
-                str(out_mp4),
+                "-t", f"{dur:.3f}", str(out_mp4),
             ])
         else:
             run_cmd([
@@ -769,12 +782,13 @@ def render_short(
                 "-i", str(base_mp4),
                 "-framerate", str(FPS), "-i", str(ov_dir / "frame_%05d.png"),
                 "-i", str(master_wav),
-                "-filter_complex", "[0:v][1:v]overlay=0:0:format=auto:shortest=1[outv]",
+                "-filter_complex", "[0:v][1:v]overlay=0:0:format=auto:shortest=1,tpad=stop_mode=clone:stop_duration=1,scale=in_range=auto:out_range=tv,format=yuv420p[outv]",
                 "-map", "[outv]", "-map", "2:a:0",
                 "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
+                "-color_range", "tv", "-colorspace", "bt709", "-color_trc", "bt709", "-color_primaries", "bt709",
                 "-movflags", "+faststart",
                 "-c:a", "aac", "-b:a", "192k", "-ac", "2",
-                str(out_mp4),
+                "-t", f"{dur:.3f}", str(out_mp4),
             ])
 
     out_srt = out_mp4.with_suffix(".srt")

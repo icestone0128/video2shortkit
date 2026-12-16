@@ -51,3 +51,14 @@
   - FFmpeg 自動優先系統版、否則退回 `imageio-ffmpeg` 內建靜態版；
   - 字型由 `scripts/fetch_font.py` 自動下載開源 `Noto Sans TC` 可變字型（SIL OFL 1.1）；
   - 渲染器 `--renderer auto` 有 Chromium 用 Playwright HTML/SVG，無 Chromium 自動降級純 Python Pillow（同樣支援放大字卡、4 種全螢幕動畫與五大特效）。
+
+## 8. 圖卡只閃現不到 1 秒就被動畫插卡蓋掉
+- **踩坑現象**：圖卡 `start` 設在動畫插卡前 0.2–0.3 秒，觀眾只看到圖卡閃一下就切全螢幕動畫，動畫結束又切回同一張，節奏很怪。
+- **正解**：前一張圖卡延續到 `cutaway.start`，新圖卡 `start = cutaway.end`，動畫結束後才切入；`chips[].at` 同步移到圖卡可見期間。
+
+## 9. 結尾雜訊吃掉 tail-pad、PiP 時間軸偏移、輸出全範圍色彩
+- **踩坑現象**：
+  1. 原片長靜音後有 0.1–0.3 秒雜訊時，`smart_cut` 把它當最後語音段，`--tail-pad 0.60` 被片尾上限吃掉，結尾只剩約 0.2 秒停頓；
+  2. `person_cutout` 以原片幀率（如 29.87fps）計時、PNG 序列卻以 30fps 合成，PiP 會提早出現且嘴型逐漸不同步，且沒有淡入淡出；
+  3. 疊加 PNG 後輸出變成全範圍 `yuvj420p`，與宣稱的 `yuv420p` 不符；結尾畫面也可能比音訊早結束。
+- **正解**：丟棄長靜音後的微小尾段雜訊；PiP 依輸出 30fps 時間軸取幀並與插卡同步 0.14 秒淡入淡出；最終合成補最後畫面停留、鎖定總長，並強制 limited-range `yuv420p`（`scale=out_range=tv` + bt709 標籤）。

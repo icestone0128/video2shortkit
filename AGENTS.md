@@ -21,6 +21,8 @@
    - 執行 `scripts/transcribe.py work/<任務名>/cut.mp4 --out-json work/<任務名>/transcript.json --out-srt work/<任務名>/transcript_raw.srt --model small`。
 3. **設計分鏡、概念圖解小卡與全螢幕程式動畫插卡（參考 `examples/demo_plan.json`）**：
    - 讀完 `transcript.json`，替使用者設計 5–8 張連續動態概念圖解小卡（`cards`）、**2–3 段全螢幕程式動畫插卡（`cutaways`，每段 2.5–4 秒，選用 `flow`／`compare`／`mindmap`／`bars`）**，與短拍字幕（每拍建議 5–8 字，重點句標 `emphasis: true`），校正明顯聽寫錯字，存為 `work/<任務名>/storyboard_plan.json`。
+   - **圖卡與動畫插卡時序**：不要讓新圖卡只出現不到 1 秒就被全螢幕動畫蓋掉、動畫後又切回同一張。正確做法是前一張圖卡延續到動畫開始（`prev_card.end = cutaway.start`），新圖卡在動畫結束後才切入（`card.start = cutaway.end`），`chips[].at` 也要落在圖卡實際可見期間。
+   - **封面／橫條位置**：人物頭部偏高時，可在 plan 用 `cover_title.y`、`banners[].y` 把大標題／橫條移到下巴以下，避免預設位置碰到額頭或下半臉。
 4. **互動關卡（動手算圖前，必須先停下來問使用者這 4 件事）**：
    - **分鏡、概念小卡與全螢幕動畫插卡是否可行**：列出預計片長、切角、每張小卡標題，以及哪幾秒會切進全螢幕程式動畫（與選用的動畫類型），確認是否要調整。
    - **是否需要背景音樂**：若需要，請使用者選情緒（`playful` 輕快撥弦 / `warm` 溫暖 / `bright` 明亮 / `calm` 平靜）。

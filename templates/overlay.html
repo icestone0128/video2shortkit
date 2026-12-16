@@ -451,11 +451,13 @@
     const cov = PLAN.cover_title;
     if (cov && cov.text && t >= 0 && t < (cov.duration || 0.45)) {
       const covFs = Math.min(104, Math.floor(940 / Math.max(1, String(cov.text).length)));
-      const subHtml = cov.sub ? `<rect x="230" y="608" width="620" height="60" rx="30" fill="#B7591B"/><text x="540" y="649" text-anchor="middle" fill="#FFFFFF" font-size="34" font-weight="900">${esc(cov.sub)}</text>` : "";
+      const covY = cov.y != null ? cov.y : 408;
+      const subHtml = cov.sub ? `<rect x="230" y="${covY + 200}" width="620" height="60" rx="30" fill="#B7591B"/><text x="540" y="${covY + 241}" text-anchor="middle" fill="#FFFFFF" font-size="34" font-weight="900">${esc(cov.sub)}</text>` : "";
+      const covOp = clamp01(((cov.duration || 0.45) - t) / 0.12);
       parts += `
-        <g>
-          <rect x="40" y="408" width="1000" height="186" rx="28" fill="rgba(51,37,29,0.90)" stroke="#F9C442" stroke-width="5"/>
-          <text x="540" y="${408 + 93 + Math.round(covFs * 0.36)}" text-anchor="middle" fill="#F9C442" font-size="${covFs}" font-weight="900" stroke="#2B2420" stroke-width="5" paint-order="stroke">${esc(cov.text)}</text>
+        <g opacity="${covOp.toFixed(3)}">
+          <rect x="40" y="${covY}" width="1000" height="186" rx="28" fill="rgba(51,37,29,0.90)" stroke="#F9C442" stroke-width="5"/>
+          <text x="540" y="${covY + 93 + Math.round(covFs * 0.36)}" text-anchor="middle" fill="#F9C442" font-size="${covFs}" font-weight="900" stroke="#2B2420" stroke-width="5" paint-order="stroke">${esc(cov.text)}</text>
           ${subHtml}
         </g>`;
     }
@@ -474,7 +476,7 @@
         const bnFs = Math.min(124, Math.floor(980 / Math.max(1, txtStr.length)));
         const slideX = 65 * (1 - pIn) - (dt / dur) * 24;
         const bh = 256;
-        const by = 816;
+        const by = bn.y != null ? bn.y : 816;
         parts += `
           <g opacity="${op.toFixed(3)}">
             <rect x="0" y="${by}" width="1080" height="${bh}" fill="rgba(51,37,29,0.92)"/>

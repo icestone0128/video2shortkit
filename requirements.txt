@@ -1,5 +1,7 @@
 # Core cross-platform dependencies (Linux / Muse sandbox / macOS / Windows)
 faster-whisper>=1.0.3
+# faster-whisper 1.2.1 calls av.open(metadata_errors=...), removed in PyAV 19
+av>=12.0.0,<19.0.0
 imageio-ffmpeg>=0.5.1
 numpy>=1.26.0
 Pillow>=10.0.0
@@ -10,4 +12,7 @@ playwright>=1.45.0
 
 # Optional lightweight CPU person cutout for borderless PiP during full-screen animations (~250KB tflite model)
 mediapipe>=0.10.14
+# Fallback for sandboxes without libEGL/libGLESv2, where MediaPipe cannot load;
+# runs the same selfie_multiclass tflite model on CPU
+ai-edge-litert>=1.0.0
 opencv-python-headless>=4.9.0
