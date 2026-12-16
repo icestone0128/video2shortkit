@@ -6,7 +6,10 @@
 
 - **零外部 API / 零私有資料庫**：轉錄一律用本機 `faster-whisper`；配樂與音效一律用本 repo 內嵌的純 Python 合成器（`scripts/audio/synth_score.py`、`scripts/audio/sfx_synth.py`）；FFmpeg 優先用系統版，無系統版時自動使用 `imageio-ffmpeg` 內建靜態版（免 sudo）。
 - **字卡必須夠大、且字卡與字幕都絕不能遮住人臉**：`templates/overlay.html` 與 Pillow 退路皆採放大字卡設計（主標題 48–50px、膠囊與副標 28–32px、SVG 圖示 152px），不得縮小成難以閱讀的小字；同時無論上方概念字卡或下方字幕，**都嚴禁遮擋講者的臉部、眼睛、嘴巴或壓到頭頂**（可透過 `storyboard_plan.json` 的 `layout.card_top` 與 `layout.caption_y` 微調位置）。
-- **真人＋全螢幕程式動畫插卡混剪（`cutaways`）**：平時保留真人畫面＋上方放大概念字卡，並在講到核心觀念的 2.5–4 秒切進**全螢幕 1080×1920 逐格程式動畫插卡**（支援 4 種動態模板：`flow` 流程拆解、`compare` 迷思與正解對比、`mindmap` 放射心智圖、`bars` 動態長條圖；支援 `paper` 宣紙白與 `roast` 深焙暗場），講完再切回真人臉，既不擋臉又大幅提升視覺節奏！Playwright 與純 Python Pillow 退路皆完整支援逐格動畫。
+- **真人＋全螢幕程式動畫插卡（含右下角真人 PiP）與五大快剪特效**：
+  - 全螢幕動畫（`cutaways`）：講到核心觀念的 2.5–4 秒切進 `1080×1920` 30fps 逐格動畫（`flow`／`compare`／`mindmap`／`bars`，附點陣底紋、螢光筆刷過、流動虛線與進度條），同時把講者自動縮進**右下角圓角子母畫面（PiP）**，轉場完全不突兀。
+  - 五大節奏特效（一支片合計點綴 2–4 次，不每句亂加）：① **第 0 格吸睛大標題封面（`cover_title`）**、② **滿版大字橫條（`banners`，2.5 倍大字由右往左滑過＋暫收字幕＋`whoosh`）**、③ **放射狀速度線（`speedlines`，開場或高潮 1 秒＋`whoosh`）**、④ **比喻小貼紙彈出（`stickers`：`confused|silence|zongzi|lightbulb|warning|target`＋`pop`）**、⑤ **關鍵轉折「配樂抽空留白」（`bgm_drops`，抽空 0.35–0.5 秒再回來）**。
+  - Playwright 與純 Python Pillow 退路皆完整支援，Meta Muse 沙盒免 sudo 100% 可跑。
 - **渲染器自動降級**：預設 `--renderer auto`，環境有 Playwright Chromium 時使用 HTML/SVG 高質感模式；在無法安裝瀏覽器系統庫的沙盒（如部分雲端 Linux 容器）自動切換純 Python Pillow 渲染，確保 100% 可出片。
 
 ## 標準執行流程（含必問互動關卡）

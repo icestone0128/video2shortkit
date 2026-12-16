@@ -39,6 +39,14 @@
     opacity: 0;
     z-index: 4;
   }
+  #fx-layer {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    pointer-events: none;
+    z-index: 8;
+  }
   .concept-card {
     width: 100%;
     min-height: 256px;
@@ -173,6 +181,7 @@
   <div id="caption-wrap">
     <div id="caption-box"><span id="caption-text"></span></div>
   </div>
+  <div id="fx-layer"></div>
 </div>
 
 <script>
@@ -424,6 +433,100 @@
     </svg>`;
   }
 
+  const STICKER_ICONS = {
+    confused: `<circle cx="90" cy="76" r="56" fill="#FEF1D0" stroke="#B7591B" stroke-width="6"/><text x="90" y="96" text-anchor="middle" fill="#B7591B" font-size="64" font-weight="900">?</text>`,
+    silence:  `<circle cx="90" cy="76" r="56" fill="#FFEAEB" stroke="#9F3E4B" stroke-width="6"/><line x1="56" y1="76" x2="124" y2="76" stroke="#9F3E4B" stroke-width="10" stroke-linecap="round"/><circle cx="70" cy="54" r="6" fill="#923945"/><circle cx="110" cy="54" r="6" fill="#923945"/>`,
+    zongzi:   `<polygon points="90,22 146,118 34,118" fill="#4B8323" stroke="#2B2420" stroke-width="6" stroke-linejoin="round"/><line x1="90" y1="22" x2="90" y2="118" stroke="#F9C442" stroke-width="6"/><line x1="60" y1="74" x2="120" y2="74" stroke="#F9C442" stroke-width="6"/>`,
+    lightbulb:`<circle cx="90" cy="64" r="42" fill="#F9C442" stroke="#B7591B" stroke-width="6"/><rect x="72" y="106" width="36" height="18" rx="6" fill="#33251D"/>`,
+    warning:  `<polygon points="90,22 148,122 32,122" fill="#FFEAEB" stroke="#9F3E4B" stroke-width="6" stroke-linejoin="round"/><text x="90" y="108" text-anchor="middle" fill="#9F3E4B" font-size="56" font-weight="900">!</text>`,
+    target:   `<circle cx="90" cy="76" r="52" fill="#FFEBDF" stroke="#B7591B" stroke-width="6"/><circle cx="90" cy="76" r="30" fill="#FFFFFF" stroke="#B7591B" stroke-width="6"/><circle cx="90" cy="76" r="12" fill="#B7591B"/>`
+  };
+
+  function renderFxSvg(t) {
+    let parts = "";
+    // A. Speedlines (radial manga action lines around frame border, center clear)
+    for (const sl of (PLAN.speedlines || [])) {
+      if (t >= sl.start && t < sl.end) {
+        const dt = t - sl.start;
+        const dur = Math.max(0.15, sl.end - sl.start);
+        const fade = dt < 0.1 ? dt / 0.1 : (sl.end - t < 0.15 ? (sl.end - t) / 0.15 : 1);
+        const jitter = Math.floor(dt * 18) * 3.7;
+        let rays = "";
+        for (let i = 0; i < 36; i++) {
+          const deg = i * 10 + (jitter % 10);
+          const rad = (deg * Math.PI) / 180;
+          const rIn = 460 + ((i * 37) % 140);
+          const rOut = 1220;
+          const x1 = 540 + Math.cos(rad) * rIn;
+          const y1 = 880 + Math.sin(rad) * rIn;
+          const x2 = 540 + Math.cos(rad) * rOut;
+          const y2 = 880 + Math.sin(rad) * rOut;
+          const col = i % 3 === 0 ? "#F9C442" : "#FFFFFF";
+          const sw = i % 4 === 0 ? 9 : 4.5;
+          rays += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" opacity="${(0.75 * fade).toFixed(2)}"/>`;
+        }
+        parts += `<g>${rays}</g>`;
+      }
+    }
+
+    // B. Frame-0 Big Cover Title (thumbnail-ready at t=0, no entrance animation!)
+    const cov = PLAN.cover_title;
+    if (cov && cov.text && t >= 0 && t < (cov.duration || 0.45)) {
+      const subHtml = cov.sub ? `<rect x="240" y="612" width="600" height="58" rx="29" fill="#B7591B"/><text x="540" y="652" text-anchor="middle" fill="#FFFFFF" font-size="34" font-weight="900">${esc(cov.sub)}</text>` : "";
+      parts += `
+        <g>
+          <rect x="64" y="424" width="952" height="176" rx="28" fill="rgba(51,37,29,0.88)" stroke="#F9C442" stroke-width="5"/>
+          <text x="540" y="540" text-anchor="middle" fill="#F9C442" font-size="112" font-weight="900" stroke="#2B2420" stroke-width="6" paint-order="stroke">${esc(cov.text)}</text>
+          ${subHtml}
+        </g>`;
+    }
+
+    // C. Full-width kinetic text banner (slides right -> left, pauses captions)
+    let bannerActive = false;
+    for (const bn of (PLAN.banners || [])) {
+      if (t >= bn.start && t < bn.end) {
+        bannerActive = true;
+        const dt = t - bn.start;
+        const dur = Math.max(0.25, bn.end - bn.start);
+        const pIn = easeOutCubic(dt / 0.18);
+        const pOut = bn.end - t < 0.14 ? clamp01((bn.end - t) / 0.14) : 1;
+        const op = Math.min(pIn, pOut);
+        const slideX = 180 * (1 - pIn) - (dt / dur) * 110;
+        const bh = 248;
+        const by = 820;
+        parts += `
+          <g opacity="${op.toFixed(3)}">
+            <rect x="0" y="${by}" width="1080" height="${bh}" fill="rgba(51,37,29,0.90)"/>
+            <rect x="0" y="${by}" width="1080" height="10" fill="#F9C442"/>
+            <rect x="0" y="${by + bh - 10}" width="1080" height="10" fill="#B7591B"/>
+            <text x="${(540 + slideX).toFixed(1)}" y="${by + 162}" text-anchor="middle" fill="#F9C442" font-size="126" font-weight="900" transform="skewX(-6)" style="transform-origin:540px ${by + 124}px">${esc(bn.text || "")}</text>
+          </g>`;
+      }
+    }
+
+    // D. Metaphor Sticker pop-up (right above caption)
+    for (const st of (PLAN.stickers || [])) {
+      if (t >= st.start && t < st.end) {
+        const dt = t - st.start;
+        const p = easeOutBack(dt / 0.24);
+        const out = st.end - t < 0.12 ? clamp01((st.end - t) / 0.12) : 1;
+        const wob = Math.sin(dt * 12) * 4;
+        const sx = st.x != null ? st.x : 820;
+        const sy = st.y != null ? st.y : 1080;
+        const iconBody = STICKER_ICONS[st.icon] || STICKER_ICONS.lightbulb;
+        parts += `
+          <g opacity="${(clamp01(p) * out).toFixed(3)}" transform="translate(${sx},${sy}) rotate(${wob.toFixed(1)}) scale(${(0.4 + 0.6 * p).toFixed(3)})">
+            <rect x="-105" y="-105" width="210" height="210" rx="34" fill="#FFFFFF" stroke="#B7591B" stroke-width="6"/>
+            <g transform="translate(-90,-95)">${iconBody}</g>
+            <rect x="-92" y="54" width="184" height="42" rx="21" fill="#33251D"/>
+            <text x="0" y="83" text-anchor="middle" fill="#F9C442" font-size="26" font-weight="900">${esc(st.label || "")}</text>
+          </g>`;
+      }
+    }
+
+    return { svg: parts ? `<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">${parts}</svg>` : "", bannerActive };
+  }
+
   window.draw = function(t) {
     // 0. Full-screen programmed animation cutaway (B-roll with corner PiP)
     const cutLayer = document.getElementById("cutaway-layer");
@@ -490,17 +593,24 @@
         </div>`;
     }
 
-    // 2. Caption beat
+    // 2. FX layer (cover title, speedlines, full-width banners, metaphor stickers)
+    const fxLayer = document.getElementById("fx-layer");
+    const fxRes = renderFxSvg(t);
+    fxLayer.innerHTML = fxRes.svg;
+
+    // 3. Caption beat (paused while a full-width kinetic banner is active)
     const wrap = document.getElementById("caption-wrap");
     const box = document.getElementById("caption-box");
     const txt = document.getElementById("caption-text");
     const beats = PLAN.beats || [];
     let active = null;
-    for (const b of beats) {
-      if (t >= b.start && t < b.end) { active = b; break; }
-    }
-    if (!active && beats.length > 0 && t >= beats[beats.length - 1].end) {
-      active = beats[beats.length - 1];
+    if (!fxRes.bannerActive) {
+      for (const b of beats) {
+        if (t >= b.start && t < b.end) { active = b; break; }
+      }
+      if (!active && beats.length > 0 && t >= beats[beats.length - 1].end) {
+        active = beats[beats.length - 1];
+      }
     }
     if (!active) {
       wrap.style.opacity = "0";

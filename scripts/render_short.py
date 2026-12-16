@@ -263,15 +263,47 @@ def render_frame_pillow(t: float, plan: dict, font_path: Path) -> Image.Image:
         if sub_txt:
             draw.text((left_x + 32, top_y + 168), sub_txt, fill=(107, 95, 85, 255), font=f_sub)
 
-    # 2. Active caption beat
+    # 2. FX layer in Pillow (cover title, banners, stickers)
+    banner_active = False
+    cov = plan.get("cover_title") or {}
+    if cov.get("text") and 0.0 <= t < float(cov.get("duration", 0.45)):
+        f_cov = ImageFont.truetype(str(font_path), 104)
+        draw.rounded_rectangle([64, 424, 1016, 600], radius=28, fill=(51, 37, 29, 225), outline=(249, 196, 66, 255), width=5)
+        cb = draw.textbbox((0, 0), str(cov["text"]), font=f_cov)
+        draw.text((540 - (cb[2] - cb[0]) // 2, 460), str(cov["text"]), fill=(249, 196, 66, 255), font=f_cov)
+        if cov.get("sub"):
+            draw.rounded_rectangle([240, 612, 840, 670], radius=28, fill=(183, 89, 27, 255))
+            sb = draw.textbbox((0, 0), str(cov["sub"]), font=f_sub)
+            draw.text((540 - (sb[2] - sb[0]) // 2, 622), str(cov["sub"]), fill=(255, 255, 255, 255), font=f_sub)
+
+    for bn in plan.get("banners") or []:
+        if float(bn["start"]) <= t < float(bn["end"]):
+            banner_active = True
+            f_bn = ImageFont.truetype(str(font_path), 116)
+            draw.rectangle([0, 820, W, 1068], fill=(51, 37, 29, 232))
+            draw.rectangle([0, 820, W, 830], fill=(249, 196, 66, 255))
+            draw.rectangle([0, 1058, W, 1068], fill=(183, 89, 27, 255))
+            bb = draw.textbbox((0, 0), str(bn.get("text", "")), font=f_bn)
+            draw.text((540 - (bb[2] - bb[0]) // 2, 882), str(bn.get("text", "")), fill=(249, 196, 66, 255), font=f_bn)
+
+    for st in plan.get("stickers") or []:
+        if float(st["start"]) <= t < float(st["end"]):
+            sx, sy = int(st.get("x", 820)), int(st.get("y", 1080))
+            draw.rounded_rectangle([sx - 105, sy - 105, sx + 105, sy + 105], radius=34, fill=(255, 255, 255, 250), outline=(183, 89, 27, 255), width=6)
+            draw.rounded_rectangle([sx - 90, sy + 44, sx + 90, sy + 88], radius=20, fill=(51, 37, 29, 255))
+            lb = draw.textbbox((0, 0), str(st.get("label", "")), font=f_tag)
+            draw.text((sx - (lb[2] - lb[0]) // 2, sy + 52), str(st.get("label", "")), fill=(249, 196, 66, 255), font=f_tag)
+
+    # 3. Active caption beat (paused while a full-width kinetic banner is active)
     beats = plan.get("beats") or []
     active_beat = None
-    for b in beats:
-        if b["start"] <= t < b["end"]:
-            active_beat = b
-            break
-    if not active_beat and beats and t >= beats[-1]["end"]:
-        active_beat = beats[-1]
+    if not banner_active:
+        for b in beats:
+            if b["start"] <= t < b["end"]:
+                active_beat = b
+                break
+        if not active_beat and beats and t >= beats[-1]["end"]:
+            active_beat = beats[-1]
 
     if active_beat:
         txt = str(active_beat["text"])
@@ -376,9 +408,14 @@ def build_audio_mix(base_mp4: Path, plan: dict, dur: float, work_dir: Path) -> P
         gain_db = (voice_lufs - 16.0) - bgm_lufs
         fade_st = max(0.0, dur - 1.0)
         bgm_ready = work_dir / "bgm_ready.wav"
+        bgm_af = f"volume={gain_db:.2f}dB,bass=g=4:f=110,afade=t=out:st={fade_st:.3f}:d=1.0"
+        bgm_drops = plan.get("bgm_drops") or []
+        if bgm_drops:
+            drop_expr = "+".join(f"between(t,{float(d['start']):.3f},{float(d['end']):.3f})" for d in bgm_drops)
+            bgm_af += f",volume=enable='{drop_expr}':volume=0.04"
         run_cmd([
             ffmpeg, "-y", "-i", str(bgm_raw), "-t", f"{dur:.3f}",
-            "-af", f"volume={gain_db:.2f}dB,bass=g=4:f=110,afade=t=out:st={fade_st:.3f}:d=1.0",
+            "-af", bgm_af,
             "-ar", "48000", "-ac", "2", str(bgm_ready),
         ])
         ducked_wav = work_dir / "voice_plus_bgm.wav"
@@ -417,6 +454,18 @@ def build_audio_mix(base_mp4: Path, plan: dict, dur: float, work_dir: Path) -> P
             if ct > 0.15:
                 cues.append({"t": round(max(0.05, ct - 0.06), 3), "sound": "chime", "gain": 0.95,
                              "args": {"freqs": [880.0, 1108.73, 1318.51], "dur": 0.50, "tau": 0.20}})
+        for bn in plan.get("banners") or []:
+            bt = float(bn["start"])
+            cues.append({"t": round(max(0.02, bt - 0.04), 3), "sound": "whoosh", "gain": 0.85,
+                         "args": {"dur": 0.32, "f0": 260, "f1": 1600}})
+        for sl in plan.get("speedlines") or []:
+            st = float(sl["start"])
+            cues.append({"t": round(max(0.02, st), 3), "sound": "whoosh", "gain": 0.78,
+                         "args": {"dur": 0.36, "f0": 320, "f1": 1900}})
+        for sk in plan.get("stickers") or []:
+            kt = float(sk["start"])
+            cues.append({"t": round(max(0.04, kt - 0.03), 3), "sound": "pop", "gain": 0.92,
+                         "args": {"f0": 920, "f1": 1460}})
         if cues:
             cue_file = work_dir / "sfx_cues.json"
             cue_file.write_text(
@@ -535,7 +584,8 @@ def render_overlay_sequence(total_frames: int, plan: dict, work_dir: Path, rende
                 const cw = document.getElementById('caption-wrap');
                 const cb = document.getElementById('caption-box');
                 const ct = document.getElementById('caption-text');
-                return cl.style.opacity+'|'+cl.innerHTML+'||'+cs.style.opacity+'|'+cs.style.transform+'|'+cs.innerHTML+'||'+cw.style.opacity+'|'+cw.style.transform+'|'+cb.className+'|'+ct.innerHTML;
+                const fx = document.getElementById('fx-layer');
+                return cl.style.opacity+'|'+cl.innerHTML+'||'+cs.style.opacity+'|'+cs.style.transform+'|'+cs.innerHTML+'||'+cw.style.opacity+'|'+cw.style.transform+'|'+cb.className+'|'+ct.innerHTML+'||'+fx.innerHTML;
             }"""
             cache = {}
             for f in range(total_frames):

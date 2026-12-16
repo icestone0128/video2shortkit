@@ -6,6 +6,24 @@
     "card_top": 108,
     "caption_y": 1320
   },
+  "cover_title": {
+    "text": "為什麼對方聽不懂？",
+    "sub": "一招建立「問題意識」",
+    "duration": 0.45
+  },
+  "speedlines": [
+    { "start": 0.0, "end": 0.85 }
+  ],
+  "banners": [
+    { "start": 10.5, "end": 11.7, "text": "關鍵：先定問題意識！" }
+  ],
+  "stickers": [
+    { "start": 2.6, "end": 4.2, "icon": "confused", "label": "一臉困惑" },
+    { "start": 16.0, "end": 17.6, "icon": "zongzi", "label": "抓住肉粽頭" }
+  ],
+  "bgm_drops": [
+    { "start": 10.4, "end": 11.0 }
+  ],
   "bgm": {
     "enabled": true,
     "mood": "playful",
