@@ -17,7 +17,7 @@
 1. **環境確認與自動安裝**：
    - 先跑 `python3 setup.py --check`。若缺套件或字型，執行 `python3 setup.py`（在 Muse 或無 venv 需求環境可加 `--use-current-python`）。
 2. **去停頓與離線轉錄**：
-   - 執行 `scripts/smart_cut.py <原片> --out work/<任務名>/cut.mp4` 去除空白停頓。
+   - 執行 `scripts/smart_cut.py <原片> --out work/<任務名>/cut.mp4` 去除中間空白停頓（預設開頭保留 `--head-pad 0.30` 秒、結尾保留 `--tail-pad 0.60` 秒自然留白，避免一開口或收尾太突兀）。
    - 執行 `scripts/transcribe.py work/<任務名>/cut.mp4 --out-json work/<任務名>/transcript.json --out-srt work/<任務名>/transcript_raw.srt --model small`。
 3. **設計分鏡、概念圖解小卡與全螢幕程式動畫插卡（參考 `examples/demo_plan.json`）**：
    - 讀完 `transcript.json`，替使用者設計 5–8 張連續動態概念圖解小卡（`cards`）、**2–3 段全螢幕程式動畫插卡（`cutaways`，每段 2.5–4 秒，選用 `flow`／`compare`／`mindmap`／`bars`）**，與短拍字幕（每拍建議 5–8 字，重點句標 `emphasis: true`），校正明顯聽寫錯字，存為 `work/<任務名>/storyboard_plan.json`。

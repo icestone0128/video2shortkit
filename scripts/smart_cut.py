@@ -22,6 +22,8 @@ def detect_speech_spans(
     noise_db: float = -32.0,
     min_silence: float = 0.35,
     margin: float = 0.10,
+    head_pad: float = 0.30,
+    tail_pad: float = 0.60,
     trim_start: float = 0.0,
     trim_end: float | None = None,
 ) -> List[Tuple[float, float]]:
@@ -74,6 +76,10 @@ def detect_speech_spans(
             merged[-1] = (merged[-1][0], max(merged[-1][1], b_abs))
         else:
             merged.append((a_abs, b_abs))
+    # Preserve natural breathing room at video head and tail so opening/closing don't feel abrupt
+    if merged:
+        merged[0] = (round(max(clip_start, merged[0][0] - head_pad), 3), merged[0][1])
+        merged[-1] = (merged[-1][0], round(min(clip_end, merged[-1][1] + tail_pad), 3))
     return merged
 
 
@@ -83,6 +89,8 @@ def smart_cut(
     noise_db: float = -32.0,
     min_silence: float = 0.35,
     margin: float = 0.10,
+    head_pad: float = 0.30,
+    tail_pad: float = 0.60,
     trim_start: float = 0.0,
     trim_end: float | None = None,
     fps: int = 30,
@@ -93,6 +101,8 @@ def smart_cut(
         noise_db=noise_db,
         min_silence=min_silence,
         margin=margin,
+        head_pad=head_pad,
+        tail_pad=tail_pad,
         trim_start=trim_start,
         trim_end=trim_end,
     )
@@ -129,6 +139,8 @@ def main() -> int:
     ap.add_argument("--noise-db", type=float, default=-32.0, help="Silence threshold in dB (default -32)")
     ap.add_argument("--min-silence", type=float, default=0.35, help="Minimum silence duration to cut in seconds")
     ap.add_argument("--margin", type=float, default=0.10, help="Natural breathing margin in seconds")
+    ap.add_argument("--head-pad", type=float, default=0.30, help="Extra breathing room kept at video start (default 0.30s)")
+    ap.add_argument("--tail-pad", type=float, default=0.60, help="Extra breathing room kept at video end (default 0.60s)")
     ap.add_argument("--trim-start", type=float, default=0.0, help="Optional start trim in seconds")
     ap.add_argument("--trim-end", type=float, default=None, help="Optional end trim in seconds")
     args = ap.parse_args()
@@ -139,6 +151,8 @@ def main() -> int:
         noise_db=args.noise_db,
         min_silence=args.min_silence,
         margin=args.margin,
+        head_pad=args.head_pad,
+        tail_pad=args.tail_pad,
         trim_start=args.trim_start,
         trim_end=args.trim_end,
     )
