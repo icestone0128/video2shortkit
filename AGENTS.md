@@ -35,6 +35,7 @@
 - `run.py`：免 AI 人類互動式 CLI 主入口
 - `scripts/`：轉錄、去停頓、分鏡草稿、渲染引擎與純 Python 音樂／音效合成器（`scripts/audio/`）
 - `templates/`：HTML/SVG 動態疊層模板與預設主題色票
+- `STYLE.md`：完整 28 色預設配色、字幕形式、字卡喜好、聲音強度關係與 AI 客製化改色指南（使用者想改成自己風格時必讀）
 - `examples/`：完整分鏡與概念圖解 JSON 範例
 - `work/`：工作暫存（不進 Git）
 - `output/`：最終成品 MP4 與 SRT（不進 Git）
