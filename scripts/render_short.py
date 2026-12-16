@@ -369,37 +369,17 @@ def build_base_video(input_mp4: Path, plan: dict, work_dir: Path) -> Tuple[Path,
     zy = max(0, int((eff_h - zh) * 0.22))
 
     shots = plan.get("shots") or [{"start": 0.0, "end": dur + 0.1, "closeup": False}]
-    parts, v_labels = [], []
-    for i, sh in enumerate(shots):
-        s = float(sh["start"])
-        e = min(float(sh["end"]), dur)
-        if s >= dur - 0.02:
-            break
-        if sh.get("closeup"):
-            vf = (
-                f"[0:v]trim=start={s:.3f}:end={e:.3f},setpts=PTS-STARTPTS,"
-                f"{base_filter},crop={zw}:{zh}:{zx}:{zy},"
-                f"scale={W}:{H}:flags=lanczos,setsar=1,unsharp=5:5:0.35:5:5:0.0,fps={FPS}[v{i}]"
-            )
-        else:
-            vf = (
-                f"[0:v]trim=start={s:.3f}:end={e:.3f},setpts=PTS-STARTPTS,"
-                f"{base_filter},scale={W}:{H}:flags=lanczos,setsar=1,unsharp=5:5:0.3:5:5:0.0,fps={FPS}[v{i}]"
-            )
-        parts.append(vf)
-        v_labels.append(f"[v{i}]")
-    parts.append(f"{''.join(v_labels)}concat=n={len(v_labels)}:v=1:a=0[vconcat]")
+    global_blur_inset = plan.get("framing") == "blur_inset"
+    any_blur_inset = global_blur_inset or any(bool(sh.get("blur_inset")) for sh in shots)
 
-    base_mp4 = work_dir / "base_1080x1920.mp4"
-    # Optional shrink + blurred-edge framing ("blur_inset") for close-up talking-head videos
-    # Gives generous top/bottom frosted breathing room so cards/titles/captions never crowd the face
-    if plan.get("framing") == "blur_inset":
+    mask_path = None
+    iw = ih = ix = iy = 0
+    if any_blur_inset:
         inset_scale = float(plan.get("inset_scale", 0.78))
         iw = int(round(W * inset_scale)) // 2 * 2
         ih = int(round(H * inset_scale)) // 2 * 2
         ix = (W - iw) // 2
         iy = int(plan.get("inset_y", max(180, (H - ih) // 2 + 50)))
-        # Create soft-feathered alpha mask so shrunk video blends seamlessly into blurred background
         feather = 36
         mask_img = Image.new("L", (iw, ih), 0)
         md = ImageDraw.Draw(mask_img)
@@ -408,14 +388,41 @@ def build_base_video(input_mp4: Path, plan: dict, work_dir: Path) -> Tuple[Path,
         mask_path = work_dir / "inset_mask.png"
         mask_img.save(mask_path)
 
-        parts.append(
-            f"[vconcat]split=2[vbg_raw][vfg_raw];"
-            f"[vbg_raw]gblur=sigma=34,eq=brightness=-0.06:saturation=0.88[vbg];"
-            f"[vfg_raw]scale={iw}:{ih}:flags=lanczos,format=rgba[vfg_s];"
-            f"[1:v]format=gray[vmask];"
-            f"[vfg_s][vmask]alphamerge[vfg_soft];"
-            f"[vbg][vfg_soft]overlay={ix}:{iy}:format=auto[vout]"
-        )
+    parts, v_labels = [], []
+    for i, sh in enumerate(shots):
+        s = float(sh["start"])
+        e = min(float(sh["end"]), dur)
+        if s >= dur - 0.02:
+            break
+        use_inset = bool(sh.get("blur_inset")) or (global_blur_inset and sh.get("blur_inset") is not False)
+        if sh.get("closeup"):
+            vf_core = (
+                f"[0:v]trim=start={s:.3f}:end={e:.3f},setpts=PTS-STARTPTS,"
+                f"{base_filter},crop={zw}:{zh}:{zx}:{zy},"
+                f"scale={W}:{H}:flags=lanczos,setsar=1,unsharp=5:5:0.35:5:5:0.0,fps={FPS}"
+            )
+        else:
+            vf_core = (
+                f"[0:v]trim=start={s:.3f}:end={e:.3f},setpts=PTS-STARTPTS,"
+                f"{base_filter},scale={W}:{H}:flags=lanczos,setsar=1,unsharp=5:5:0.3:5:5:0.0,fps={FPS}"
+            )
+        if use_inset:
+            # Per-shot shrink + soft-feathered blurred-edge background (only when layout needs extra room)
+            parts.append(
+                f"{vf_core},split=2[vbg_r{i}][vfg_r{i}];"
+                f"[vbg_r{i}]gblur=sigma=34,eq=brightness=-0.06:saturation=0.88[vbg{i}];"
+                f"[vfg_r{i}]scale={iw}:{ih}:flags=lanczos,format=rgba[vfg_s{i}];"
+                f"[1:v]format=gray[vmask{i}];"
+                f"[vfg_s{i}][vmask{i}]alphamerge[vfg_soft{i}];"
+                f"[vbg{i}][vfg_soft{i}]overlay={ix}:{iy}:format=auto:shortest=1[v{i}]"
+            )
+        else:
+            parts.append(f"{vf_core}[v{i}]")
+        v_labels.append(f"[v{i}]")
+    parts.append(f"{''.join(v_labels)}concat=n={len(v_labels)}:v=1:a=0[vout]")
+
+    base_mp4 = work_dir / "base_1080x1920.mp4"
+    if any_blur_inset and mask_path is not None:
         run_cmd([
             ffmpeg, "-y", "-i", str(input_mp4), "-loop", "1", "-i", str(mask_path),
             "-filter_complex", ";".join(parts),
@@ -425,7 +432,6 @@ def build_base_video(input_mp4: Path, plan: dict, work_dir: Path) -> Tuple[Path,
             "-shortest", str(base_mp4),
         ])
     else:
-        parts[-1] = f"{''.join(v_labels)}concat=n={len(v_labels)}:v=1:a=0[vout]"
         run_cmd([
             ffmpeg, "-y", "-i", str(input_mp4),
             "-filter_complex", ";".join(parts),
@@ -720,10 +726,10 @@ def render_short(
         mp_py = _find_mediapipe_python() if pip_cuts else None
         if pip_cuts and mp_py:
             cut_dir = work_dir / "cutout_frames"
-            print("[render] Generating borderless person cutout PiP (Style A/B, MediaPipe CPU)...")
+            print("[render] Generating borderless person cutout PiP (Style A/B, MediaPipe multiclass)...")
             run_cmd([
                 mp_py, str(ROOT / "scripts/person_cutout.py"),
-                "--input", str(base_mp4),
+                "--input", str(input_mp4),
                 "--intervals-json", json.dumps(pip_cuts),
                 "--out-dir", str(cut_dir),
                 "--model-dir", str(ROOT / "assets/models"),

@@ -2,7 +2,6 @@
   "title": "提問背後的問題意識（範例分鏡）",
   "duration": 24.0,
   "publish_mode": "private",
-  "framing": "blur_inset",
   "inset_scale": 0.78,
   "inset_y": 250,
   "layout": {
@@ -37,9 +36,9 @@
     "target_lufs": -16.0
   },
   "shots": [
-    { "start": 0.0,  "end": 8.0,  "closeup": false },
-    { "start": 8.0,  "end": 16.0, "closeup": true },
-    { "start": 16.0, "end": 24.0, "closeup": false }
+    { "start": 0.0,  "end": 8.0,  "closeup": false, "blur_inset": true },
+    { "start": 8.0,  "end": 16.0, "closeup": true,  "blur_inset": false },
+    { "start": 16.0, "end": 24.0, "closeup": false, "blur_inset": false }
   ],
   "cutaways": [
     {

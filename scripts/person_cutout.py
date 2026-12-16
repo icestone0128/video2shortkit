@@ -12,15 +12,15 @@ import sys
 import urllib.request
 from pathlib import Path
 
-MODEL_URL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite"
+MODEL_URL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite"
 
 
 def ensure_segmenter_model(model_dir: Path) -> Path:
     model_dir.mkdir(parents=True, exist_ok=True)
-    model_path = model_dir / "selfie_segmenter.tflite"
-    if model_path.exists() and model_path.stat().st_size > 100_000:
+    model_path = model_dir / "selfie_multiclass_256x256.tflite"
+    if model_path.exists() and model_path.stat().st_size > 1_000_000:
         return model_path
-    print(f"[cutout] Downloading MediaPipe selfie_segmenter.tflite -> {model_path} ...")
+    print(f"[cutout] Downloading MediaPipe selfie_multiclass_256x256.tflite -> {model_path} ...")
     urllib.request.urlretrieve(MODEL_URL, model_path)
     return model_path
 
@@ -42,22 +42,25 @@ def _segment_rgb_to_rgba(mp, seg, rgb_arr, out_w: int, out_h: int):
     import numpy as np
 
     h, w = rgb_arr.shape[:2]
-    # Crop upper-body / head-and-shoulders portrait (3:4 aspect) centered on speaker
-    crop_w = int(w * 0.86)
+    # Crop upper-body / head-and-shoulders portrait (3:4 aspect) with generous headroom (y0=0.04)
+    crop_w = int(w * 0.90)
     crop_h = min(h, int(crop_w * 4 / 3))
     x0 = (w - crop_w) // 2
-    y0 = max(0, int(h * 0.14))
+    y0 = max(0, int(h * 0.04))
     if y0 + crop_h > h:
         y0 = max(0, h - crop_h)
     sub = rgb_arr[y0:y0 + crop_h, x0:x0 + crop_w]
 
     res = seg.segment(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(sub)))
-    mask = res.confidence_masks[0].numpy_view()
-    if mask.ndim == 3:
-        mask = mask[:, :, 0]
-    # Smooth & tighten alpha edge so hair/shoulders look clean without halo
-    alpha = np.clip((mask - 0.35) / 0.45, 0.0, 1.0)
-    alpha = cv2.GaussianBlur(alpha.astype(np.float32), (7, 7), 0)
+    # Multi-class model: class 0 = background; classes 1..5 = hair, body, face, clothes, accessories
+    bg_prob = res.confidence_masks[0].numpy_view()
+    if bg_prob.ndim == 3:
+        bg_prob = bg_prob[:, :, 0]
+    fg_prob = 1.0 - bg_prob
+    alpha = np.clip((fg_prob - 0.25) / 0.45, 0.0, 1.0).astype(np.float32)
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+    alpha = cv2.morphologyEx(alpha, cv2.MORPH_CLOSE, kernel)
+    alpha = cv2.GaussianBlur(alpha, (5, 5), 0)
     # Soft bottom fade (last 10% of height) so waist blends naturally instead of hard cut
     fade_rows = max(8, int(alpha.shape[0] * 0.10))
     ramp = np.linspace(1.0, 0.0, fade_rows, dtype=np.float32)[:, None]
