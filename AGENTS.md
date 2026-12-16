@@ -28,7 +28,7 @@
    - **是否公開發布**：公開發佈（`publish_mode: "public"`）套用社群平台安全區；不發佈（`publish_mode: "private"`）採較低字幕（`y=1320`）與較高卡片（`top=108`），完全避開臉與頭頂。
 5. **預覽確認關卡（必做防遮臉檢查）**：
    - 執行 `scripts/render_short.py work/<任務名>/cut.mp4 --plan work/<任務名>/storyboard_plan.json --out output/<任務名>.mp4 --preview --preview-out work/<任務名>/preview_sheet.png`。
-   - **AI 必先自檢 4 格預覽圖**：確認「上方字卡未壓到頭頂、下方字幕未擋住下巴或人臉、特寫鏡頭也沒遮臉」；若有任何遮擋，先調整 `layout.card_top` 或 `layout.caption_y` 重產預覽圖，確認完全不遮臉後再交給使用者核准，核准後才算整支成片。
+   - **AI 必先自檢 4 格預覽圖與開頭音軌**：確認「上方字卡未壓到頭頂、下方字幕未擋住下巴或人臉、封面大標題與橫條未超出外框、去背人像 PiP 頭頂完整無缺角」；若有遮擋，調整 `layout.card_top`、`layout.caption_y` 或於該鏡頭啟用 `shots[].blur_inset: true` 重產預覽；若從中段裁切開頭夾進前句殘音，量測開頭音軌靜音氣口並設定 `head_mute` 消音（詳見 `GOTCHAS.md`），確認無誤後才算整支成片。
 6. **正式算圖與交付**：
    - 執行 `scripts/render_short.py work/<任務名>/cut.mp4 --plan work/<任務名>/storyboard_plan.json --out output/<任務名>.mp4`。
    - 確認輸出 `output/<任務名>.mp4`（1080×1920 H.264 `yuv420p`、AAC 雙聲道、約 -14 LUFS）與同步字幕 `output/<任務名>.srt` 皆存在且無報錯後交付。
@@ -40,6 +40,7 @@
 - `scripts/`：轉錄、去停頓、分鏡草稿、渲染引擎與純 Python 音樂／音效合成器（`scripts/audio/`）
 - `templates/`：HTML/SVG 動態疊層模板與預設主題色票
 - `STYLE.md`：完整 28 色預設配色、字幕形式、字卡喜好、聲音強度關係與 AI 客製化改色指南（使用者想改成自己風格時必讀）
+- `GOTCHAS.md`：實戰踩坑與避雷清單（防爆框字級、逐鏡頭 `blur_inset`、多類別去背防頭頂缺角、開頭 20ms 能量量測＋`head_mute` 消殘音、動畫快取與響度基準，算圖前必讀）
 - `examples/`：完整分鏡與概念圖解 JSON 範例
 - `work/`：工作暫存（不進 Git）
 - `output/`：最終成品 MP4 與 SRT（不進 Git）
