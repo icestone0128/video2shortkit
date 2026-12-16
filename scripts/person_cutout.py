@@ -42,13 +42,11 @@ def _segment_rgb_to_rgba(mp, seg, rgb_arr, out_w: int, out_h: int):
     import numpy as np
 
     h, w = rgb_arr.shape[:2]
-    # Crop upper-body / head-and-shoulders portrait (3:4 aspect) with generous headroom (y0=0.04)
-    crop_w = int(w * 0.90)
+    # Keep full top headroom from y0=0 so the top of the head/hair is never cropped
+    crop_w = int(w * 0.94)
     crop_h = min(h, int(crop_w * 4 / 3))
     x0 = (w - crop_w) // 2
-    y0 = max(0, int(h * 0.04))
-    if y0 + crop_h > h:
-        y0 = max(0, h - crop_h)
+    y0 = 0
     sub = rgb_arr[y0:y0 + crop_h, x0:x0 + crop_w]
 
     res = seg.segment(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(sub)))
@@ -59,13 +57,14 @@ def _segment_rgb_to_rgba(mp, seg, rgb_arr, out_w: int, out_h: int):
         bg_prob = bg_prob[:, :, 0]
     if hair_prob.ndim == 3:
         hair_prob = hair_prob[:, :, 0]
-    # Boost hair class confidence + crown-safe morphological closing so dark hair never notches against dark/bright edges
-    fg_prob = np.clip((1.0 - bg_prob) + hair_prob * 1.1, 0.0, 1.0)
-    alpha = np.clip((fg_prob - 0.14) / 0.42, 0.0, 1.0).astype(np.float32)
+    # Preserve full hair crown by dilating low-confidence wispy hair region and merging into foreground
+    hair_soft = np.clip((hair_prob - 0.05) / 0.30, 0.0, 1.0).astype(np.float32)
+    k_hair = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))
+    hair_soft = cv2.dilate(hair_soft, k_hair, iterations=1)
+    fg_prob = np.maximum(1.0 - bg_prob, hair_soft)
+    alpha = np.clip((fg_prob - 0.12) / 0.38, 0.0, 1.0).astype(np.float32)
     k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (35, 35))
     alpha = cv2.morphologyEx(alpha, cv2.MORPH_CLOSE, k_close)
-    k_dil = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
-    alpha = cv2.dilate(alpha, k_dil, iterations=1)
     alpha = cv2.GaussianBlur(alpha, (7, 7), 0)
     # Soft bottom fade (last 10% of height) so waist blends naturally instead of hard cut
     fade_rows = max(8, int(alpha.shape[0] * 0.10))
