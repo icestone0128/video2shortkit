@@ -197,6 +197,14 @@ def _draw_cutaway_pillow(draw: ImageDraw.ImageDraw, cut: dict, dt: float, font_p
                     draw.line([540, ay1, 540, ay2], fill=(183, 89, 27, 255), width=7)
 
 
+    # PiP transparent cutout hole + frame (bottom-right: 764, 1510, 264x330)
+    if cut.get("pip", True):
+        px, py, pw, ph = 764, 1510, 264, 330
+        draw.rounded_rectangle([px, py, px + pw, py + ph], radius=28, fill=(0, 0, 0, 0))
+        draw.rounded_rectangle([px - 4, py - 4, px + pw + 4, py + ph + 4], radius=31, outline=(183, 89, 27, 255), width=8)
+        draw.rounded_rectangle([px, py, px + pw, py + ph], radius=28, outline=(249, 196, 66, 255), width=3)
+
+
 def render_frame_pillow(t: float, plan: dict, font_path: Path) -> Image.Image:
     """Pure-Python Pillow transparent overlay renderer (zero browser dependencies)."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -470,6 +478,11 @@ def render_preview_sheet(base_mp4: Path, plan: dict, dur: float, out_png: Path, 
                 bg_p = tdir / f"bg_{i}.png"
                 run_cmd([ffmpeg, "-y", "-ss", f"{t:.2f}", "-i", str(base_mp4), "-frames:v", "1", str(bg_p)])
                 bg = Image.open(bg_p).convert("RGBA")
+                # Composite corner PiP talking head underneath overlay during cutaways
+                in_cut = any(cw["start"] <= t < cw["end"] and cw.get("pip", True) for cw in (plan.get("cutaways") or []))
+                if in_cut:
+                    pip_crop = bg.crop((108, 160, 108 + 864, 160 + 1080)).resize((264, 330), Image.Resampling.LANCZOS)
+                    bg.paste(pip_crop, (764, 1510))
                 if renderer == "playwright" and page is not None:
                     ov_p = tdir / f"ov_{i}.png"
                     page.evaluate("(t) => window.draw(t)", t)
@@ -517,11 +530,12 @@ def render_overlay_sequence(total_frames: int, plan: dict, work_dir: Path, rende
             page.evaluate("(pl) => window.setPlan(pl)", plan)
             sig_js = """(t) => {
                 window.draw(t);
+                const cl = document.getElementById('cutaway-layer');
                 const cs = document.getElementById('card-slot');
                 const cw = document.getElementById('caption-wrap');
                 const cb = document.getElementById('caption-box');
                 const ct = document.getElementById('caption-text');
-                return cs.style.opacity+'|'+cs.style.transform+'|'+cs.innerHTML+'||'+cw.style.opacity+'|'+cw.style.transform+'|'+cb.className+'|'+ct.innerHTML;
+                return cl.style.opacity+'|'+cl.innerHTML+'||'+cs.style.opacity+'|'+cs.style.transform+'|'+cs.innerHTML+'||'+cw.style.opacity+'|'+cw.style.transform+'|'+cb.className+'|'+ct.innerHTML;
             }"""
             cache = {}
             for f in range(total_frames):
@@ -540,10 +554,11 @@ def render_overlay_sequence(total_frames: int, plan: dict, work_dir: Path, rende
         cache = {}
         for f in range(total_frames):
             t = f / FPS
-            # Compute deterministic state key for deduplication
+            # Compute deterministic state key for deduplication (animate cutaways at 15fps)
+            cut_idx = next((idx for idx, cw in enumerate(plan.get("cutaways") or []) if cw["start"] <= t < cw["end"]), None)
             card_id = next((c["id"] for c in (plan.get("cards") or []) if c["start"] <= t < c["end"]), None)
             beat_id = next((b["id"] for b in (plan.get("beats") or []) if b["start"] <= t < b["end"]), None)
-            key = f"c{card_id}_b{beat_id}"
+            key = f"cw{cut_idx}_{f // 2}_b{beat_id}" if cut_idx is not None else f"c{card_id}_b{beat_id}"
             png = cache.get(key)
             if png is None:
                 png = cache_dir / f"{key}.png"
@@ -586,12 +601,23 @@ def render_short(
 
         ffmpeg = get_ffmpeg()
         out_mp4.parent.mkdir(parents=True, exist_ok=True)
+        pip_cuts = [cw for cw in (plan.get("cutaways") or []) if cw.get("pip", True)]
+        if pip_cuts:
+            en = "+".join(f"between(t,{float(cw['start']):.3f},{float(cw['end']):.3f})" for cw in pip_cuts)
+            fc = (
+                "[0:v]split=2[bg][src_pip];"
+                "[src_pip]crop=864:1080:108:160,scale=264:330:flags=lanczos[pip];"
+                f"[bg][pip]overlay=764:1510:enable='{en}'[bg_pip];"
+                "[bg_pip][1:v]overlay=0:0:format=auto:shortest=1[outv]"
+            )
+        else:
+            fc = "[0:v][1:v]overlay=0:0:format=auto:shortest=1[outv]"
         run_cmd([
             ffmpeg, "-y",
             "-i", str(base_mp4),
             "-framerate", str(FPS), "-i", str(ov_dir / "frame_%05d.png"),
             "-i", str(master_wav),
-            "-filter_complex", "[0:v][1:v]overlay=0:0:format=auto:shortest=1[outv]",
+            "-filter_complex", fc,
             "-map", "[outv]", "-map", "2:a:0",
             "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
             "-movflags", "+faststart",
