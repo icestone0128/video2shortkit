@@ -5,7 +5,7 @@
 ## 核心原則
 
 - **零外部 API / 零私有資料庫**：轉錄一律用本機 `faster-whisper`；配樂與音效一律用本 repo 內嵌的純 Python 合成器（`scripts/audio/synth_score.py`、`scripts/audio/sfx_synth.py`）；FFmpeg 優先用系統版，無系統版時自動使用 `imageio-ffmpeg` 內建靜態版（免 sudo）。
-- **字卡必須夠大、手機清晰可讀**：`templates/overlay.html` 與 Pillow 退路皆採放大字卡設計（主標題 48–50px、膠囊與副標 28–32px、SVG 圖示 152px），不得縮小成難以閱讀的小字。
+- **字卡必須夠大、且字卡與字幕都絕不能遮住人臉**：`templates/overlay.html` 與 Pillow 退路皆採放大字卡設計（主標題 48–50px、膠囊與副標 28–32px、SVG 圖示 152px），不得縮小成難以閱讀的小字；同時無論上方概念字卡或下方字幕，**都嚴禁遮擋講者的臉部、眼睛、嘴巴或壓到頭頂**（可透過 `storyboard_plan.json` 的 `layout.card_top` 與 `layout.caption_y` 微調位置）。
 - **渲染器自動降級**：預設 `--renderer auto`，環境有 Playwright Chromium 時使用 HTML/SVG 高質感模式；在無法安裝瀏覽器系統庫的沙盒（如部分雲端 Linux 容器）自動切換純 Python Pillow 渲染，確保 100% 可出片。
 
 ## 標準執行流程（含必問互動關卡）
@@ -22,9 +22,9 @@
    - **是否需要背景音樂**：若需要，請使用者選情緒（`playful` 輕快撥弦 / `warm` 溫暖 / `bright` 明亮 / `calm` 平靜）。
    - **是否需要音效**：若需要，確認音量（預設 `-16 LUFS` 清晰叮聲，或 `-20 LUFS` 柔和）。
    - **是否公開發布**：公開發佈（`publish_mode: "public"`）套用社群平台安全區；不發佈（`publish_mode: "private"`）採較低字幕（`y=1320`）與較高卡片（`top=108`），完全避開臉與頭頂。
-5. **預覽確認關卡**：
+5. **預覽確認關卡（必做防遮臉檢查）**：
    - 執行 `scripts/render_short.py work/<任務名>/cut.mp4 --plan work/<任務名>/storyboard_plan.json --out output/<任務名>.mp4 --preview --preview-out work/<任務名>/preview_sheet.png`。
-   - 讓使用者看過 4 格預覽圖（確認字卡大小、不擋臉不擋頭）並確認後，才算整支成片。
+   - **AI 必先自檢 4 格預覽圖**：確認「上方字卡未壓到頭頂、下方字幕未擋住下巴或人臉、特寫鏡頭也沒遮臉」；若有任何遮擋，先調整 `layout.card_top` 或 `layout.caption_y` 重產預覽圖，確認完全不遮臉後再交給使用者核准，核准後才算整支成片。
 6. **正式算圖與交付**：
    - 執行 `scripts/render_short.py work/<任務名>/cut.mp4 --plan work/<任務名>/storyboard_plan.json --out output/<任務名>.mp4`。
    - 確認輸出 `output/<任務名>.mp4`（1080×1920 H.264 `yuv420p`、AAC 雙聲道、約 -14 LUFS）與同步字幕 `output/<任務名>.srt` 皆存在且無報錯後交付。

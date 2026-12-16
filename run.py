@@ -103,7 +103,9 @@ def main() -> int:
         render_short(cut_mp4, plan_path, out_dir / f"{proj_name}.mp4",
                      renderer=args.renderer, preview_only=True, preview_out=preview_png)
         print(f"\nPreview saved: {preview_png}")
-        if not ask_yes_no("Preview looks good? Proceed to render final 1080x1920 MP4?", default=True):
+        print("Check: make sure neither the top card nor the bottom captions cover the speaker's face or head.")
+        print("       (If needed, adjust layout.card_top / layout.caption_y in storyboard_plan.json.)")
+        if not ask_yes_no("Preview looks good (no face blocked)? Proceed to render final 1080x1920 MP4?", default=True):
             print(f"Stopped before final render. Edit {plan_path} and re-run render_short.py when ready.")
             return 0
 

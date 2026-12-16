@@ -2,6 +2,10 @@
   "title": "提問背後的問題意識（範例分鏡）",
   "duration": 24.0,
   "publish_mode": "private",
+  "layout": {
+    "card_top": 108,
+    "caption_y": 1320
+  },
   "bgm": {
     "enabled": true,
     "mood": "playful",

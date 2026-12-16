@@ -71,6 +71,7 @@ def render_frame_pillow(t: float, plan: dict, font_path: Path) -> Image.Image:
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     is_public = plan.get("publish_mode") == "public"
+    layout = plan.get("layout") or {}
 
     f_tag = ImageFont.truetype(str(font_path), 28)
     f_title = ImageFont.truetype(str(font_path), 48)
@@ -85,7 +86,8 @@ def render_frame_pillow(t: float, plan: dict, font_path: Path) -> Image.Image:
             active_card = c
             break
     if active_card:
-        top_y = 288 if is_public else 108
+        default_top = 288 if is_public else 108
+        top_y = int(layout.get("card_top", default_top))
         left_x = 110 if is_public else 80
         card_w = 780 if is_public else 920
         card_h = 252
@@ -129,7 +131,8 @@ def render_frame_pillow(t: float, plan: dict, font_path: Path) -> Image.Image:
         bb = draw.textbbox((0, 0), txt, font=font)
         tw, th = bb[2] - bb[0], bb[3] - bb[1]
         cx = 450 if is_public else 540
-        cy = 1160 if is_public else 1320
+        default_cy = 1160 if is_public else 1320
+        cy = int(layout.get("caption_y", default_cy))
         pad_x, pad_y = 28, 18
         bx1, by1 = cx - tw // 2 - pad_x, cy - th // 2 - pad_y
         bx2, by2 = cx + tw // 2 + pad_x, cy + th // 2 + pad_y

@@ -186,20 +186,21 @@
     const isPublic = PLAN.publish_mode === "public";
     const cardSlot = document.getElementById("card-slot");
     const capWrap = document.getElementById("caption-wrap");
+    const layout = PLAN.layout || {};
     if (isPublic) {
       // Multi-platform safe zone (Reels / Shorts / TikTok)
-      cardSlot.style.top = "288px";
+      cardSlot.style.top = (layout.card_top != null ? layout.card_top : 288) + "px";
       cardSlot.style.left = "110px";
       cardSlot.style.width = "780px";
       capWrap.style.left = "450px";
-      capWrap.style.top = "1160px";
+      capWrap.style.top = (layout.caption_y != null ? layout.caption_y : 1160) + "px";
     } else {
       // Private / non-publish comfortable large-card framing (away from head & face)
-      cardSlot.style.top = "108px";
+      cardSlot.style.top = (layout.card_top != null ? layout.card_top : 108) + "px";
       cardSlot.style.left = "80px";
       cardSlot.style.width = "920px";
       capWrap.style.left = "540px";
-      capWrap.style.top = "1320px";
+      capWrap.style.top = (layout.caption_y != null ? layout.caption_y : 1320) + "px";
     }
   };
 
