@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="zh-Hant" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用 Meta Muse + video2shortkit 輕鬆做出手機短片（完整教學）</title>
+<style>
+:root{
+  color-scheme:light;
+  --paper:#F7F5F1;
+  --snow:#FFFFFF;
+  --sand:#E5E1D9;
+  --ink:#2B2420;
+  --tea:#6B5F55;
+  --roast:#33251D;
+  --persimmon:#B7591B;
+  --persimmon-deep:#8E420B;
+  --persimmon-mist:#FFEBDF;
+  --honey:#F9C442;
+  --honey-deep:#7D5002;
+  --honey-mist:#FEF1D0;
+  --sprout:#4B8323;
+  --sprout-deep:#3B6919;
+  --sprout-mist:#E8F5E1;
+  --rouge:#9F3E4B;
+  --rouge-deep:#923945;
+  --rouge-mist:#FFEAEB;
+  --lake:#00847E;
+  --lapis:#23588A;
+  --wisteria:#7860A0;
+  --mulberry:#7B406B;
+  --shadow-sm:0 1px 2px rgba(51,37,29,.06), 0 6px 18px rgba(51,37,29,.08);
+  --shadow-md:0 4px 14px rgba(51,37,29,.10);
+  --shadow-lg:0 18px 50px rgba(51,37,29,.14);
+  --btn-grad:linear-gradient(135deg,#C9690C,#6E3410);
+  --font-sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --font-mono:"DM Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font:1.08rem/1.68 var(--font-sans);
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--persimmon-deep);text-decoration:underline;text-underline-offset:3px}
+a:hover{color:var(--persimmon)}
+code{
+  font-family:var(--font-mono);font-size:.92em;
+  background:rgba(183,89,27,.09);color:var(--persimmon-deep);
+  padding:.1em .38em;border-radius:6px;
+}
+.slide.is-dark code{background:rgba(255,255,255,.14);color:var(--honey)}
+
+/* Top Sticky Navigation Chrome */
+.chrome{
+  position:sticky;top:0;z-index:20;
+  background:rgba(247,245,241,.96);
+  border-bottom:1px solid var(--sand);
+  padding:.6rem 1.25rem;
+  display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;
+  box-shadow:0 2px 10px rgba(51,37,29,.05);
+}
+.chrome-brand{
+  font-weight:900;font-size:.95rem;color:var(--persimmon-deep);
+  background:var(--persimmon-mist);padding:.28rem .85rem;border-radius:999px;
+  margin-right:auto;letter-spacing:.03em;
+}
+.chrome-group{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+button,select{font:inherit}
+button{
+  padding:.42rem .9rem;border-radius:12px;cursor:pointer;font-weight:700;
+  border:1px solid var(--sand);background:var(--snow);color:var(--ink);
+  transition:transform .12s ease, background .15s ease, border-color .15s ease;
+}
+button:hover:not(:disabled){border-color:var(--persimmon);color:var(--persimmon-deep)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:default}
+button.btn-primary{
+  background:var(--btn-grad);color:var(--snow);border:none;font-weight:800;
+  box-shadow:var(--shadow-sm);
+}
+button.btn-primary:hover:not(:disabled){color:var(--snow);filter:brightness(1.06)}
+button.btn-chip{
+  border-radius:999px;border:1px solid var(--persimmon);color:var(--persimmon-deep);
+  background:var(--snow);font-weight:800;font-size:.92rem;padding:.35rem .9rem;
+}
+button[aria-pressed="true"], button.is-selected{
+  background:var(--persimmon-mist);border-color:var(--persimmon);color:var(--persimmon-deep);
+}
+select{
+  padding:.38rem .7rem;border-radius:12px;border:1px solid var(--persimmon);
+  background:var(--snow);color:var(--ink);font-size:.92rem;max-width:16rem;
+}
+progress{
+  width:7.5rem;height:.65rem;appearance:none;border:none;border-radius:999px;
+  overflow:hidden;background:var(--sand);
+}
+progress::-webkit-progress-bar{background:var(--sand);border-radius:999px}
+progress::-webkit-progress-value{background:var(--persimmon);border-radius:999px}
+progress::-moz-progress-bar{background:var(--persimmon);border-radius:999px}
+#page-info{font-size:.9rem;font-weight:700;color:var(--tea);min-width:9.5rem}
+:focus-visible{outline:3px solid var(--persimmon);outline-offset:3px}
+
+/* Slide Stage */
+#deck{touch-action:pan-y;padding:1.25rem 1rem 3rem}
+.slide{
+  max-width:72rem;margin:0 auto;min-height:calc(100svh - 7.5rem);
+  background:var(--snow);border:1px solid var(--sand);border-radius:18px;
+  padding:clamp(1.5rem,3.6vw,3.2rem);box-shadow:var(--shadow-lg);
+  display:flex;flex-direction:column;justify-content:center;gap:1.25rem;
+  overflow-wrap:anywhere;
+}
+.slide[hidden]{display:none}
+.slide.is-dark{
+  background:var(--roast);color:var(--paper);border-color:#4A382E;
+}
+.slide.is-dark p, .slide.is-dark .lead{color:#E7DFD6}
+.slide.is-dark .kicker{background:rgba(255,255,255,.18);color:var(--snow)}
+
+/* Typography */
+.kicker{
+  display:inline-flex;align-items:center;align-self:flex-start;gap:.4rem;
+  padding:.25rem .85rem;border-radius:999px;background:var(--persimmon-mist);
+  color:var(--persimmon-deep);font-size:.86rem;font-weight:800;letter-spacing:.06em;
+}
+.kicker.ok{background:var(--sprout-mist);color:var(--sprout-deep)}
+.kicker.warn{background:var(--rouge-mist);color:var(--rouge-deep)}
+h1{
+  margin:0;font-size:clamp(1.9rem,3.8vw,3rem);font-weight:900;
+  line-height:1.18;letter-spacing:-.01em;color:var(--ink);
+}
+.slide.is-dark h1{color:var(--snow)}
+h2{margin:0 0 .45rem;font-size:clamp(1.2rem,1.9vw,1.5rem);font-weight:800;color:var(--ink)}
+h3{margin:0 0 .35rem;font-size:1.1rem;font-weight:800;color:var(--ink)}
+.lead{margin:0;font-size:clamp(1.02rem,1.45vw,1.2rem);color:var(--tea);max-width:56rem}
+.hl{background:linear-gradient(transparent 72%, rgba(249,196,66,.62) 72%);padding:0 .12em}
+.slide.is-dark .hl{background:linear-gradient(transparent 72%, rgba(249,196,66,.45) 72%);color:var(--honey)}
+
+/* Grids & Cards */
+.split{display:grid;grid-template-columns:1.12fr .88fr;gap:1.8rem;align-items:center}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.15rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.95rem}
+.card{
+  background:var(--paper);border:1px solid var(--sand);border-radius:14px;
+  padding:1.15rem 1.25rem;box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;gap:.55rem;
+}
+.card.white{background:var(--snow)}
+.card.top-lake{border-top:5px solid var(--lake)}
+.card.top-lapis{border-top:5px solid var(--lapis)}
+.card.top-wisteria{border-top:5px solid var(--wisteria)}
+.card.top-mulberry{border-top:5px solid var(--mulberry)}
+.card.top-brand{border-top:5px solid var(--persimmon)}
+.card.top-ok{border-top:5px solid var(--sprout)}
+.card.top-bad{border-top:5px solid var(--rouge)}
+.badge-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:2rem;height:2rem;border-radius:999px;background:var(--ink);color:var(--snow);
+  font-family:var(--font-mono);font-size:.88rem;font-weight:800;
+}
+.tip-box{
+  background:var(--honey-mist);border-left:5px solid var(--persimmon);
+  border-radius:0 12px 12px 0;padding:.85rem 1.1rem;font-size:.96rem;color:var(--ink);
+}
+.warn-box{
+  background:var(--rouge-mist);border-left:5px solid var(--rouge);
+  border-radius:0 12px 12px 0;padding:.85rem 1.1rem;font-size:.96rem;color:var(--rouge-deep);
+}
+
+/* Code / Copy Box */
+.code-box{
+  background:var(--roast);color:var(--paper);border-radius:14px;
+  padding:1rem 1.25rem;font-family:var(--font-mono);font-size:.92rem;
+  line-height:1.6;overflow-x:auto;
+}
+.code-box.light{
+  background:var(--honey-mist);color:var(--ink);border:1.5px solid var(--persimmon);
+  font-family:var(--font-sans);font-weight:600;
+}
+.copy-row{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin-top:.55rem}
+.copy-status{font-size:.9rem;font-weight:700;color:var(--sprout-deep);min-height:1.35em}
+.slide.is-dark .copy-status{color:var(--honey)}
+
+/* Interactive Panels */
+.tab-bar{display:flex;gap:.55rem;flex-wrap:wrap}
+.panel{
+  background:var(--paper);border:1px solid var(--sand);border-radius:14px;
+  padding:1.25rem 1.45rem;display:flex;flex-direction:column;gap:.75rem;
+}
+.panel[hidden], .card[hidden], [hidden]{display:none}
+.swatch-group{display:flex;flex-direction:column;gap:.4rem}
+.swatch-group-title{font-size:.86rem;font-weight:800;color:var(--persimmon-deep);letter-spacing:.04em}
+.swatch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:.5rem}
+.swatch{
+  display:flex;align-items:center;gap:.55rem;padding:.42rem .6rem;
+  background:var(--snow);border:1px solid var(--sand);border-radius:10px;font-size:.84rem;line-height:1.25;
+}
+.swatch-dot{
+  width:1.65rem;height:1.65rem;border-radius:7px;flex:none;
+  border:1px solid rgba(51,37,29,.18);
+}
+.swatch-meta strong{display:block;color:var(--ink);font-weight:800}
+.swatch-meta code{font-size:.76rem;padding:.02em .28em}
+.swatch-role{display:block;color:var(--tea);font-size:.75rem;margin-top:.1rem}
+.meter-row{display:grid;grid-template-columns:9.5rem 1fr 7.5rem;gap:.75rem;align-items:center;font-size:.92rem}
+.meter-track{height:.75rem;background:var(--sand);border-radius:999px;overflow:hidden}
+.meter-fill{height:100%;border-radius:999px}
+@media(max-width:720px){
+  .meter-row{grid-template-columns:1fr;gap:.25rem}
+}
+.panel ul, .panel ol{margin:0;padding-left:1.3rem;display:grid;gap:.5rem}
+
+/* Sortable Table */
+.table-wrap{overflow-x:auto;border:1px solid var(--sand);border-radius:14px;background:var(--snow)}
+table{width:100%;border-collapse:collapse;font-size:.96rem}
+th,td{padding:.8rem .95rem;text-align:left;border-bottom:1px solid var(--sand);vertical-align:top}
+th{background:var(--paper);font-weight:800;color:var(--ink)}
+tr:last-child td{border-bottom:none}
+th button{
+  border:none;background:transparent;padding:0;font-weight:900;color:var(--persimmon-deep);
+  display:inline-flex;align-items:center;gap:.35rem;
+}
+.tag-ok{display:inline-block;padding:.15rem .6rem;border-radius:999px;background:var(--sprout-mist);color:var(--sprout-deep);font-size:.84rem;font-weight:800}
+.tag-info{display:inline-block;padding:.15rem .6rem;border-radius:999px;background:var(--persimmon-mist);color:var(--persimmon-deep);font-size:.84rem;font-weight:800}
+
+/* Reward Highlight Box */
+.reward-hero{
+  background:var(--roast);color:var(--snow);border-radius:16px;padding:1.35rem 1.65rem;
+  display:flex;align-items:center;justify-content:space-between;gap:1.4rem;flex-wrap:wrap;
+  box-shadow:var(--shadow-md);
+}
+.reward-code{
+  font-family:var(--font-mono);font-size:clamp(1.9rem,3.6vw,2.8rem);font-weight:900;
+  color:var(--honey);letter-spacing:.14em;background:rgba(255,255,255,.1);
+  padding:.3rem .95rem;border-radius:12px;border:2px dashed var(--honey);
+}
+
+/* Fallback */
+[data-fallback]{
+  margin:0;padding:.8rem 1.05rem;border-radius:12px;
+  background:var(--paper);border:1px dashed var(--sand);
+  font-size:.9rem;color:var(--tea);
+}
+
+/* Responsive */
+@media(max-width:720px){
+  body{font-size:.98rem}
+  .chrome{padding:.5rem .75rem;gap:.45rem}
+  .chrome-brand{width:100%;margin-right:0}
+  .slide{padding:1.2rem .95rem;min-height:auto}
+  .split,.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+  progress{width:4.5rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@media print{
+  .chrome,.tab-bar,.copy-row{display:none!important}
+  body{background:white;color:black}
+  .slide,.slide[hidden]{
+    display:flex!important;min-height:0;box-shadow:none;border:1px solid #ccc;
+    break-after:page;margin:0 0 1cm;padding:1cm;max-width:none;
+  }
+  .slide:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+
+<nav class="chrome" aria-label="投影片導覽">
+  <span class="chrome-brand">Meta Muse × video2shortkit 完整操作教學</span>
+  <div class="chrome-group">
+    <button type="button" data-nav="previous" aria-controls="deck">上一頁</button>
+    <button type="button" data-nav="next" aria-controls="deck">下一頁</button>
+    <label for="jump" style="font-size:.9rem;color:var(--tea)">跳至</label>
+    <select id="jump" aria-label="選擇投影片">
+      <option value="0">01 封面：用 Muse 變出手機短片</option>
+      <option value="1">02 痛點：剪短片最累的是什麼？</option>
+      <option value="2">03 總覽：四步上手總覽</option>
+      <option value="3">04 步驟一：手機下載（iOS / Android）</option>
+      <option value="4">05 步驟二：電腦使用（macOS / Windows）</option>
+      <option value="5">06 四大平台支援一覽表</option>
+      <option value="6">07 步驟三：48 小時領 10 億符元（EL2XJ5）</option>
+      <option value="7">08 原理：video2shortkit 自動做什麼？</option>
+      <option value="8">09 風格：這支 Vlog 的個人風格全公開</option>
+      <option value="9">10 步驟四：把 Repo 餵給 Muse 並永久保存！</option>
+      <option value="10">11 常見問題與防遮臉排解</option>
+      <option value="11">12 行動：現在就做第一支短片</option>
+    </select>
+    <progress id="progress" max="12" value="1" aria-label="簡報進度"></progress>
+    <span id="page-info" aria-live="polite">第 1／12 頁</span>
+  </div>
+</nav>
+
+<main id="deck">
+
+  <!-- SLIDE 1: Cover Hero -->
+  <section class="slide is-dark" data-slide="1" data-section="引起動機" data-interaction="none" aria-labelledby="title-1">
+    <div class="split">
+      <div style="display:flex;flex-direction:column;gap:1.05rem">
+        <span class="kicker">跨平台 AI 短片實戰教學（全中文詳細版 · Repo 限時公開一週）</span>
+        <h1 id="title-1" tabindex="-1">用 Muse 變出<span class="hl">手機短片</span></h1>
+        <p class="lead">完全不需要安裝專業剪輯軟體，也不限你是用 <strong>iPhone、Android、Mac 還是 Windows</strong>。這份教學會從下載 <strong>Meta Muse</strong>、48 小時內輸入推薦碼 <strong><code>EL2XJ5</code></strong> 領取 <strong>10 億個免費符元</strong> 開始，一路帶你把工具包 <code>video2shortkit</code> 存進自己的 Muse 空間長期使用，把普通口播影片轉成有放大概念字卡、燒錄字幕、配樂與音效的 <strong>1080×1920 直式短片</strong>。<br><strong style="color:var(--honey)">⏰ 重要提醒：此 GitHub Repo 僅限時公開一週，一週後將轉為 Private，請務必在開放期間照第 10 頁步驟存進你的 Muse 雲端資料夾並備份！</strong></p>
+        <div class="copy-row">
+          <button type="button" class="btn-primary" data-jump-to="6">先領 10 億符元（推薦碼 EL2XJ5）→</button>
+          <button type="button" data-jump-to="9" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)">直接看餵 Repo 實戰步驟</button>
+        </div>
+      </div>
+      <div>
+        <svg viewBox="0 0 420 340" width="100%" role="img" aria-label="口播影片經由 Meta Muse 與 video2shortkit 自動轉成 9:16 概念圖解手機短片之流程圖">
+          <rect x="10" y="14" width="400" height="312" rx="22" fill="#3E2E24" stroke="#6B5F55" stroke-width="1.5"/>
+          <rect x="28" y="42" width="112" height="126" rx="14" fill="#F7F5F1"/>
+          <text x="84" y="80" text-anchor="middle" fill="#2B2420" font-size="16" font-weight="900">你的口播片</text>
+          <text x="84" y="104" text-anchor="middle" fill="#6B5F55" font-size="12">手機／電腦直錄</text>
+          <rect x="44" y="122" width="80" height="26" rx="8" fill="#FFEBDF"/>
+          <text x="84" y="140" text-anchor="middle" fill="#8E420B" font-size="12" font-weight="800">.MP4 / .MOV</text>
+          <path d="M148 105 L182 105" stroke="#F9C442" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="180,97 194,105 180,113" fill="#F9C442"/>
+          <rect x="198" y="42" width="194" height="126" rx="14" fill="#B7591B"/>
+          <text x="295" y="78" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="900">Meta Muse 沙盒</text>
+          <text x="295" y="102" text-anchor="middle" fill="#FFEBDF" font-size="13">自動執行 video2shortkit</text>
+          <rect x="214" y="120" width="162" height="28" rx="8" fill="rgba(51,37,29,.45)"/>
+          <text x="295" y="138" text-anchor="middle" fill="#F9C442" font-size="12" font-weight="800">轉錄＋大字卡＋音樂音效</text>
+          <path d="M295 174 L295 202" stroke="#F9C442" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="287,200 295,214 303,200" fill="#F9C442"/>
+          <rect x="28" y="218" width="364" height="86" rx="14" fill="#F7F5F1"/>
+          <text x="210" y="250" text-anchor="middle" fill="#2B2420" font-size="18" font-weight="900">1080×1920 內嵌字幕直式 MP4</text>
+          <text x="210" y="278" text-anchor="middle" fill="#6B5F55" font-size="13">去停頓跳剪 · 字幕直接燒錄不遮臉 · -14 LUFS 混音（另附 .srt）</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: Hook Question -->
+  <section class="slide" data-slide="2" data-section="引起動機" data-interaction="none" aria-labelledby="title-2" hidden>
+    <span class="kicker">為什麼要用這套方法？</span>
+    <h1 id="title-2" tabindex="-1">剪短片<span class="hl">最累</span>的是什麼？</h1>
+    <p class="lead">自己對著鏡頭講完 1 分鐘內容通常只要 2 分鐘，但後製剪輯往往耗掉 1 到 2 小時。我們把所有重複性的剪輯苦工打包進 <code>video2shortkit</code>，交給 Meta Muse 自動執行：</p>
+    <div class="grid-2">
+      <div class="card top-bad">
+        <span class="kicker warn">✗ 傳統手動剪輯的 4 大痛點</span>
+        <h3>每做一支片都在從頭苦幹</h3>
+        <ul style="margin:0;padding-left:1.25rem;color:var(--tea);display:grid;gap:.45rem">
+          <li><strong>去停頓剪到手痠</strong>：要把「嗯、啊」與換氣長空白一段段手動裁掉。</li>
+          <li><strong>上字幕又慢又容易擋臉</strong>：逐句聽打、改錯字、切短拍，還要反覆調字幕高度避免遮到下巴。</li>
+          <li><strong>畫面單調沒重點</strong>：純講話沒配圖卡觀眾容易滑走，但每 6 秒手畫一張概念圖卡太耗時間。</li>
+          <li><strong>音樂音效難找又怕侵權</strong>：找免版稅背景音樂、調說話自動壓低音量、對拍放叮聲音效非常繁瑣。</li>
+        </ul>
+      </div>
+      <div class="card top-ok">
+        <span class="kicker ok">✓ Muse ＋ video2shortkit 的 4 大優勢</span>
+        <h3>你只負責拍板，苦工全交給 AI</h3>
+        <ul style="margin:0;padding-left:1.25rem;color:var(--ink);display:grid;gap:.45rem">
+          <li><strong>自動去停頓＋離線轉錄</strong>：內建 FFmpeg 自動剪除空白，再用 <code>faster-whisper</code> 離線轉出繁體逐字稿（零 API Key）。</li>
+          <li><strong>放大版概念圖解小卡＋防遮臉</strong>：自動把講話拆成 5–8 張動態概念小卡，並強制預覽確認<strong>字卡與字幕絕不遮住人臉</strong>。</li>
+          <li><strong>100% 純 Python 合成音樂與音效</strong>：內嵌程式碼直接生成 4 種曲風配樂（說話自動壓低）與清脆叮聲音效，零版權問題。</li>
+          <li><strong>必經你的同意才算圖</strong>：分鏡可不可行、要不要配樂、要不要音效、預覽滿不滿意，Muse 都會停下來問你。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: Four Steps Overview (Filter Cards) -->
+  <section class="slide" data-slide="3" data-section="引起動機" data-interaction="filter_cards" aria-labelledby="title-3" hidden>
+    <span class="kicker">完整路線圖</span>
+    <h1 id="title-3" tabindex="-1">四步上手總覽</h1>
+    <p class="lead">整份教學分成四個清楚的階段。你可以點擊下方按鈕依自己的裝置篩選，或直接點卡片上的頁碼跳轉到詳細步驟：</p>
+    <div class="tab-bar" role="group" aria-label="篩選學習步驟">
+      <button type="button" class="filter-btn is-selected" data-filter="all" aria-pressed="true">全部步驟 (4)</button>
+      <button type="button" class="filter-btn" data-filter="mobile" aria-pressed="false">我是手機用戶</button>
+      <button type="button" class="filter-btn" data-filter="desktop" aria-pressed="false">我是電腦用戶</button>
+      <button type="button" class="filter-btn" data-filter="action" aria-pressed="false">領符元與產片實戰</button>
+    </div>
+    <div class="grid-4" id="overview-cards">
+      <div class="card white top-lake" data-cat="mobile">
+        <span class="badge-num">01</span>
+        <h3>手機下載 Muse</h3>
+        <p style="margin:0;color:var(--tea);font-size:.94rem">iOS App Store 與 Android Google Play 搜尋 <strong>Muse from Meta</strong>（認明 Meta Platforms, Inc.），登入 Meta 帳號。</p>
+        <button type="button" class="btn-chip" data-jump-to="3">看第 4 頁詳細步驟</button>
+      </div>
+      <div class="card white top-lapis" data-cat="desktop">
+        <span class="badge-num">02</span>
+        <h3>桌面版存取 Muse</h3>
+        <p style="margin:0;color:var(--tea);font-size:.94rem">macOS 從官網下載桌面 App；Windows 免找安裝檔，直接用瀏覽器開 <code>muse.ai</code> 網頁版。</p>
+        <button type="button" class="btn-chip" data-jump-to="4">看第 5 頁詳細步驟</button>
+      </div>
+      <div class="card white top-wisteria" data-cat="action mobile desktop">
+        <span class="badge-num">03</span>
+        <h3>48 小時領 10 億符元</h3>
+        <p style="margin:0;color:var(--tea);font-size:.94rem">透過 <code>muse.ai/join</code> 加入後 <strong>48 小時內</strong> 到「設定」輸入推薦碼 <strong><code>EL2XJ5</code></strong>，雙方各得 10 億符元。</p>
+        <button type="button" class="btn-chip" data-jump-to="6">看第 7 頁兌換教學</button>
+      </div>
+      <div class="card white top-mulberry" data-cat="action mobile desktop">
+        <span class="badge-num">04</span>
+        <h3>餵 Repo 存進 Muse 長期用</h3>
+        <p style="margin:0;color:var(--tea);font-size:.94rem"><strong>限時公開一週！</strong>趁開放期間把 <code>video2shortkit</code> 存進 Muse 專屬資料夾並下載 ZIP 備份，轉 Private 後也能永久使用。</p>
+        <button type="button" class="btn-chip" data-jump-to="9">看第 10 頁保存與實戰</button>
+      </div>
+    </div>
+    <p data-fallback>完整四階段：第 4 頁手機（iOS／Android）下載 → 第 5 頁電腦（macOS／Windows）存取 → 第 7 頁 48 小時內兌換推薦碼 EL2XJ5 領 10 億符元 → 第 9 頁了解個人風格設定 → 第 10 頁把 video2shortkit 餵給 Muse 生成手機短片。</p>
+  </section>
+
+  <!-- SLIDE 4: Mobile Download (iOS / Android) -->
+  <section class="slide" data-slide="4" data-section="維持注意" data-interaction="toggle_compare" aria-labelledby="title-4" hidden>
+    <span class="kicker">步驟 1 · 手機端詳細下載方式</span>
+    <h1 id="title-4" tabindex="-1">手機怎麼下載 <span class="hl">Muse</span>？</h1>
+    <p class="lead">請點選你的手機系統切換詳細圖文步驟（安裝完成後別忘了立刻看第 7 頁，在 48 小時內兌換 10 億符元！）：</p>
+    <div class="tab-bar" role="group" aria-label="切換手機作業系統">
+      <button type="button" class="mob-tab is-selected" data-target="ios" aria-pressed="true">iOS（iPhone / iPad）詳細步驟</button>
+      <button type="button" class="mob-tab" data-target="android" aria-pressed="false">Android 手機詳細步驟</button>
+    </div>
+    <div class="panel" id="panel-ios">
+      <h2>iOS（App Store）完整下載與登入流程</h2>
+      <ol>
+        <li><strong>確認系統版本</strong>：請先到 iPhone「設定 → 一般 → 關於本機」確認系統為 <strong>iOS 18.0 或以上</strong>（系統過舊會無法安裝）。</li>
+        <li><strong>前往官方商店</strong>：直接點擊邀請連結 <a href="https://muse.ai/join" target="_blank" rel="noopener"><strong>https://muse.ai/join</strong></a> 自動導向 App Store，或手動打開 App Store 搜尋完整名稱 <strong><code>Muse from Meta</code></strong>。</li>
+        <li><strong>認明官方開發者（防誤載）</strong>：商店內同名為「Muse」的冥想、音樂 App 很多，下載前務必確認開發者欄位寫著 <strong><code>Meta Platforms, Inc.</code></strong>。</li>
+        <li><strong>安裝並登入帳號</strong>：點「取得」安裝完成後開啟 App，使用你的 <strong>Meta 帳號</strong>（可直接連動既有 Facebook、Instagram 帳號，或用電子郵件／手機號碼新註冊，須年滿 18 歲）。</li>
+        <li><strong>開啟必要權限</strong>：首次上傳影片時，允許 Muse 存取「照片圖庫（僅選取的照片或完整存取）」，方便直接挑選剛錄好的口播影片。</li>
+      </ol>
+      <div class="warn-box"><strong>防踩坑提醒</strong>：首次登入完成的那一刻起，<strong>48 小時推薦碼兌換倒數就會開始</strong>，建議登入後馬上接著做第 7 頁的推薦碼兌換！</div>
+    </div>
+    <div class="panel" id="panel-android" hidden>
+      <h2>Android（Google Play）完整下載與登入流程</h2>
+      <ol>
+        <li><strong>前往官方商店</strong>：點擊加入連結 <a href="https://muse.ai/join" target="_blank" rel="noopener"><strong>https://muse.ai/join</strong></a> 導向商店，或打開 <strong>Google Play 商店</strong> 搜尋 <strong><code>Muse from Meta</code></strong>。</li>
+        <li><strong>認明官方發行商（防誤載）</strong>：點擊進入 App 介紹頁，務必確認開發者／發行商為 <strong><code>Meta Platforms, Inc.</code></strong>，不要誤裝名稱相似的第三方工具。</li>
+        <li><strong>點選「安裝」並開啟</strong>：安裝完成後點選「開啟」，進入登入畫面。</li>
+        <li><strong>使用 Meta 帳號登入</strong>：可一鍵連動 Facebook 或 Instagram 帳號，也可以用 Email 註冊（須年滿 18 歲）。</li>
+        <li><strong>允許媒體檔案存取</strong>：之後要餵影片給 Muse 時，按下對話框的附件圖示即可直接從手機相簿或「檔案」挑選 `.mp4` 影片上傳。</li>
+      </ol>
+      <div class="tip-box"><strong>小技巧</strong>：即使是用手機操作，背後執行程式與剪輯影片的是 <strong>Muse 的雲端 Linux 沙盒</strong>，完全不吃你的手機效能與儲存空間！</div>
+    </div>
+    <p data-fallback>雙平台對照：iOS 於 App Store（需 iOS 18.0+）、Android 於 Google Play 商店，皆搜尋「Muse from Meta」並認明開發者 Meta Platforms, Inc.；登入 Meta 帳號後即可於對話框直接上傳相簿影片。</p>
+  </section>
+
+  <!-- SLIDE 5: Desktop Download (macOS / Windows) -->
+  <section class="slide" data-slide="5" data-section="維持注意" data-interaction="toggle_compare" aria-labelledby="title-5" hidden>
+    <span class="kicker">步驟 2 · 桌面版（電腦端）詳細使用方式</span>
+    <h1 id="title-5" tabindex="-1">電腦版怎麼使用 <span class="hl">Muse</span>？</h1>
+    <p class="lead">macOS 與 Windows 的取得方式不同，請切換下方頁籤查看你的電腦該怎麼開始：</p>
+    <div class="tab-bar" role="group" aria-label="切換電腦作業系統">
+      <button type="button" class="desk-tab is-selected" data-target="macos" aria-pressed="true">macOS（Mac 電腦）下載安裝</button>
+      <button type="button" class="desk-tab" data-target="windows" aria-pressed="false">Windows 電腦（免安裝網頁版）</button>
+    </div>
+    <div class="panel" id="panel-macos">
+      <h2>macOS：下載官方專屬桌面版 App</h2>
+      <ol>
+        <li><strong>前往官方網頁</strong>：打開 Safari 或 Chrome，前往 <a href="https://muse.ai/join" target="_blank" rel="noopener"><strong>https://muse.ai/join</strong></a>（或直接進入 <code>https://muse.ai</code>）。</li>
+        <li><strong>下載 Mac 安裝檔</strong>：點選頁面上的 macOS 桌面版下載按鈕，取得官方安裝檔（`.dmg`）。</li>
+        <li><strong>安裝進應用程式</strong>：雙擊開啟安裝檔，將 <strong>Muse</strong> 圖示拖曳進「應用程式（Applications）」資料夾。</li>
+        <li><strong>首次啟動與登入</strong>：從「應用程式」或 Spotlight 打開 Muse，若 macOS 跳出「是否確定要打開從網路下載的 App」請按「打開」，接著登入與手機相同的 <strong>Meta 帳號</strong>（對話紀錄會跨裝置自動同步）。</li>
+        <li><strong>電腦版優勢</strong>：直接把 Finder 裡的口播影片拖進 Muse 對話框就能上傳，大螢幕檢視 4 格防遮臉預覽圖也最清楚！</li>
+      </ol>
+    </div>
+    <div class="panel" id="panel-windows" hidden>
+      <h2>Windows：直接開啟瀏覽器網頁版（無需尋找 .exe 安裝檔）</h2>
+      <ol>
+        <li><strong>先破除迷思</strong>：Meta Muse 目前在 Windows 平台<strong>沒有推出獨立的原生桌面應用程式（沒有官方 .exe）</strong>，請勿在不明下載站下載偽冒安裝程式以免中毒。</li>
+        <li><strong>直接開瀏覽器使用</strong>：打開 Chrome、Edge 或其他現代瀏覽器，前往 <a href="https://muse.ai/join" target="_blank" rel="noopener"><strong>https://muse.ai/join</strong></a>（或 <code>https://muse.ai</code>）。</li>
+        <li><strong>登入 Meta 帳號</strong>：登入你的 Meta 帳號，即可直接進入完整的 Muse 網頁版工作介面。</li>
+        <li><strong>選配官方 Chrome 擴充功能</strong>：若常在瀏覽器工作，可從官網引導加裝官方 Chrome 擴充功能，隨時側邊呼叫 Muse。</li>
+        <li><strong>功能 100% 完整</strong>：因為 <code>video2shortkit</code> 是在 Muse 的<strong>雲端 Linux 沙盒</strong>裡安裝與執行，所以 Windows 用戶不需要自己裝 Python、FFmpeg 或 Git，在網頁版上傳影片、貼上 repo 連結，一樣能產出 1080×1920 MP4 成片並直接下載回電腦！</li>
+      </ol>
+      <div class="tip-box"><strong>想讓網頁版像桌面 App？</strong>在 Chrome／Edge 開啟 <code>muse.ai</code> 後，點網址列右側「安裝應用程式」或「加入捷徑」，就能直接釘選在 Windows 工作列一鍵打開！</div>
+    </div>
+    <p data-fallback>電腦版摘要：macOS 前往 muse.ai 下載官方桌面版安裝檔並拖入應用程式；Windows 目前無原生桌面程式，直接用 Chrome／Edge 開啟 muse.ai 網頁版（可選配 Chrome 擴充功能），背後同樣執行完整雲端沙盒。</p>
+  </section>
+
+  <!-- SLIDE 6: Sortable Platform Table -->
+  <section class="slide" data-slide="6" data-section="維持注意" data-interaction="sortable_table" aria-labelledby="title-6" hidden>
+    <span class="kicker">跨裝置完整對照</span>
+    <h1 id="title-6" tabindex="-1">四大平台支援一覽</h1>
+    <p class="lead">點擊表頭按鈕可切換排序；同一組 Meta 帳號登入後，手機與電腦的對話、符元額度與成品檔案皆會雲端同步：</p>
+    <div class="table-wrap">
+      <table id="platform-table">
+        <thead>
+          <tr>
+            <th><button type="button" data-sort="0">作業系統 ↕</button></th>
+            <th><button type="button" data-sort="1">存取形式 ↕</button></th>
+            <th>官方取得方式與系統門檻</th>
+            <th>執行 video2shortkit 體驗</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>iOS</strong></td>
+            <td><span class="tag-ok">原生 App</span></td>
+            <td>App Store 搜尋 <code>Muse from Meta</code>（Meta Platforms, Inc.，需 <strong>iOS 18.0+</strong>）</td>
+            <td>錄完口播直接從相簿上傳，成片直接存回手機發 Reels / Shorts</td>
+          </tr>
+          <tr>
+            <td><strong>Android</strong></td>
+            <td><span class="tag-ok">原生 App</span></td>
+            <td>Google Play 商店搜尋 <code>Muse from Meta</code>（Meta Platforms, Inc.）</td>
+            <td>手機錄完立即上傳處理，完全不消耗手機 CPU 與電量</td>
+          </tr>
+          <tr>
+            <td><strong>macOS</strong></td>
+            <td><span class="tag-ok">桌面 App ＋ 網頁</span></td>
+            <td>官網 <code>muse.ai</code> 下載 macOS 桌面安裝檔，亦可開瀏覽器使用</td>
+            <td>拖放影片檔最順手，大螢幕檢查分鏡、字幕與 4 格預覽最清楚</td>
+          </tr>
+          <tr>
+            <td><strong>Windows</strong></td>
+            <td><span class="tag-info">瀏覽器網頁版</span></td>
+            <td>Chrome／Edge 開啟 <code>muse.ai</code>（無獨立原生 App，可配官方擴充功能）</td>
+            <td>免在本機裝任何環境，網頁上傳影片即可透過雲端沙盒完整產片</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p data-fallback>四大平台均支援登入同一 Meta 帳號並呼叫雲端沙盒執行 video2shortkit：iOS 與 Android 下載 Muse from Meta、macOS 下載桌面 App、Windows 直接使用 muse.ai 網頁版。</p>
+  </section>
+
+  <!-- SLIDE 7: Referral Code EL2XJ5 (Stepper + Copy) -->
+  <section class="slide" data-slide="7" data-section="維持注意" data-interaction="stepper" aria-labelledby="title-7" hidden>
+    <span class="kicker">步驟 3 · 使用推薦碼賺取海量額度</span>
+    <h1 id="title-7" tabindex="-1"><span class="hl">48 小時</span>領 10 億符元</h1>
+    <div class="reward-hero">
+      <div style="max-width:36rem">
+        <div style="font-size:.92rem;color:var(--honey);font-weight:800;letter-spacing:.05em">專屬邀請獎勵（雙方互惠，完全免費）</div>
+        <p style="margin:.35rem 0 0;color:#F7F5F1;font-size:1.05rem">「快來試試個人 AI 助理 Muse！只要在加入後的 <strong>48 小時內</strong> 至「設定」中兌換我的代碼，我們就能各自獲得 <strong>10 億個 Muse 符元</strong>。」</p>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.55rem">
+        <div class="reward-code" id="ref-code-text">EL2XJ5</div>
+        <div class="copy-row" style="margin-top:0">
+          <button type="button" class="btn-primary" data-copy="EL2XJ5" data-status="ref-copy-status">一鍵複製推薦碼 EL2XJ5</button>
+          <a href="https://muse.ai/join" target="_blank" rel="noopener" style="color:var(--honey);font-weight:800">打開 muse.ai/join ↗</a>
+        </div>
+        <span class="copy-status" id="ref-copy-status" aria-live="polite" style="color:var(--honey)"></span>
+      </div>
+    </div>
+
+    <div class="tab-bar" role="group" aria-label="兌換推薦碼三步驟">
+      <button type="button" class="ref-step is-selected" data-step="0" aria-pressed="true">步驟 1：加入並登入</button>
+      <button type="button" class="ref-step" data-step="1" aria-pressed="false">步驟 2：進入「設定」</button>
+      <button type="button" class="ref-step" data-step="2" aria-pressed="false">步驟 3：輸入 EL2XJ5 領取</button>
+    </div>
+    <div class="panel" id="ref-step-panel">
+      <h3>步驟 1：透過 https://muse.ai/join 加入並完成首次登入</h3>
+      <p style="margin:0;color:var(--tea)">點擊上方連結 <a href="https://muse.ai/join" target="_blank" rel="noopener"><strong>https://muse.ai/join</strong></a>（或在手機商店裝好 <strong>Muse from Meta</strong> 後開啟），以 Meta 帳號登入。<strong>注意：48 小時兌換期限是從「帳號首次加入完成」開始起算</strong>，千萬別註冊完放超過兩天！</p>
+    </div>
+    <p data-fallback>推薦碼兌換三步驟：① 前往 https://muse.ai/join 加入並登入 Meta 帳號 → ② 在加入後 48 小時內點擊 App 或網頁中的「設定（Settings）」→ ③ 找到推薦碼／邀請碼兌換欄位，輸入 EL2XJ5 送出，雙方立即各得 10 億個 Muse 符元。</p>
+  </section>
+
+  <!-- SLIDE 8: Architecture SVG of video2shortkit -->
+  <section class="slide" data-slide="8" data-section="維持注意" data-interaction="none" aria-labelledby="title-8" hidden>
+    <span class="kicker warn">⏰ 限時公開一週 · 一週後轉為 Private</span>
+    <h1 id="title-8" tabindex="-1">Repo 幫你自動做什麼？</h1>
+    <p class="lead">工具包 <a href="https://github.com/icestone0128/video2shortkit" target="_blank" rel="noopener"><strong>https://github.com/icestone0128/video2shortkit</strong></a> 已經把所有工具與程式碼全部內嵌，<strong>零 API Key、免 sudo、跨平台相容</strong>（<strong>注意：僅公開一週，一週後將設為 Private</strong>，請務必於開放期間照下一頁指示存進自己的 Muse 個人資料夾）：</p>
+    <svg viewBox="0 0 920 230" width="100%" role="img" aria-label="video2shortkit 五階段自動化處理管線：去停頓、Faster-Whisper 離線轉錄、放大概念圖解小卡與燒錄字幕防遮臉、純 Python 音樂音效合成、輸出 1080x1920 內嵌字幕 MP4 並另附 SRT 備份">
+      <rect x="8" y="24" width="160" height="176" rx="16" fill="#F7F5F1" stroke="#E5E1D9" stroke-width="2"/>
+      <rect x="8" y="24" width="160" height="10" rx="4" fill="#00847E"/>
+      <text x="88" y="64" text-anchor="middle" fill="#00847E" font-size="14" font-weight="900">STAGE 1</text>
+      <text x="88" y="94" text-anchor="middle" fill="#2B2420" font-size="18" font-weight="900">智慧去停頓</text>
+      <text x="88" y="124" text-anchor="middle" fill="#6B5F55" font-size="13">自動取用 FFmpeg</text>
+      <text x="88" y="146" text-anchor="middle" fill="#6B5F55" font-size="13">剪掉空白與氣口</text>
+      <text x="88" y="168" text-anchor="middle" fill="#6B5F55" font-size="13">壓進 60 秒節奏</text>
+
+      <path d="M172 112 L194 112" stroke="#B7591B" stroke-width="3.5"/>
+      <polygon points="190,105 202,112 190,119" fill="#B7591B"/>
+
+      <rect x="204" y="24" width="160" height="176" rx="16" fill="#F7F5F1" stroke="#E5E1D9" stroke-width="2"/>
+      <rect x="204" y="24" width="160" height="10" rx="4" fill="#23588A"/>
+      <text x="284" y="64" text-anchor="middle" fill="#23588A" font-size="14" font-weight="900">STAGE 2</text>
+      <text x="284" y="94" text-anchor="middle" fill="#2B2420" font-size="18" font-weight="900">離線語音轉錄</text>
+      <text x="284" y="124" text-anchor="middle" fill="#6B5F55" font-size="13">Faster-Whisper</text>
+      <text x="284" y="146" text-anchor="middle" fill="#6B5F55" font-size="13">CPU int8 順跑</text>
+      <text x="284" y="168" text-anchor="middle" fill="#6B5F55" font-size="13">自動簡轉繁</text>
+
+      <path d="M368 112 L390 112" stroke="#B7591B" stroke-width="3.5"/>
+      <polygon points="386,105 398,112 386,119" fill="#B7591B"/>
+
+      <rect x="400" y="24" width="160" height="176" rx="16" fill="#FEF1D0" stroke="#B7591B" stroke-width="2"/>
+      <rect x="400" y="24" width="160" height="10" rx="4" fill="#B7591B"/>
+      <text x="480" y="64" text-anchor="middle" fill="#8E420B" font-size="14" font-weight="900">STAGE 3</text>
+      <text x="480" y="94" text-anchor="middle" fill="#2B2420" font-size="18" font-weight="900">放大概念字卡</text>
+      <text x="480" y="124" text-anchor="middle" fill="#2B2420" font-size="13" font-weight="700">920px 放大字級</text>
+      <text x="480" y="146" text-anchor="middle" fill="#2B2420" font-size="13" font-weight="700">嚴禁遮住人臉</text>
+      <text x="480" y="168" text-anchor="middle" fill="#6B5F55" font-size="13">1.24x 特寫跳剪</text>
+
+      <path d="M564 112 L586 112" stroke="#B7591B" stroke-width="3.5"/>
+      <polygon points="582,105 594,112 582,119" fill="#B7591B"/>
+
+      <rect x="596" y="24" width="160" height="176" rx="16" fill="#F7F5F1" stroke="#E5E1D9" stroke-width="2"/>
+      <rect x="596" y="24" width="160" height="10" rx="4" fill="#7860A0"/>
+      <text x="676" y="64" text-anchor="middle" fill="#7860A0" font-size="14" font-weight="900">STAGE 4</text>
+      <text x="676" y="94" text-anchor="middle" fill="#2B2420" font-size="18" font-weight="900">純 Python 聲音</text>
+      <text x="676" y="124" text-anchor="middle" fill="#6B5F55" font-size="13">4 種曲風合成配樂</text>
+      <text x="676" y="146" text-anchor="middle" fill="#6B5F55" font-size="13">說話自動壓低音量</text>
+      <text x="676" y="168" text-anchor="middle" fill="#6B5F55" font-size="13">清脆叮聲音效</text>
+
+      <path d="M760 112 L782 112" stroke="#B7591B" stroke-width="3.5"/>
+      <polygon points="778,105 790,112 778,119" fill="#B7591B"/>
+
+      <rect x="792" y="24" width="120" height="176" rx="16" fill="#33251D"/>
+      <text x="852" y="76" text-anchor="middle" fill="#F9C442" font-size="16" font-weight="900">最終成品</text>
+      <text x="852" y="108" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800">1080×1920</text>
+      <text x="852" y="132" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">內嵌字幕 MP4</text>
+      <text x="852" y="164" text-anchor="middle" fill="#FFEBDF" font-size="12">-14 LUFS 標準</text>
+    </svg>
+    <div class="grid-3">
+      <div class="card">
+        <h3>零外部資料庫</h3>
+        <p style="margin:0;color:var(--tea);font-size:.93rem">所有音樂與音效腳本皆內嵌於 <code>scripts/audio/</code>（MIT 授權），字型自動下載開源 Noto Sans TC，完全免額外註冊帳號。</p>
+      </div>
+      <div class="card">
+        <h3>沙盒自動降級保護</h3>
+        <p style="margin:0;color:var(--tea);font-size:.93rem">優先用 Playwright 渲染精緻 SVG；若雲端環境缺瀏覽器系統庫，自動切換純 Python Pillow 渲染器，確保 100% 出片。</p>
+      </div>
+      <div class="card">
+        <h3>放大字卡＋不遮人臉</h3>
+        <p style="margin:0;color:var(--tea);font-size:.93rem">主標題 48–50px、膠囊 28–32px，專為手機觀看設計；並內建 <code>layout</code> 微調參數確保絕不擋住講者臉部。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: Personal Vlog Style Breakdown (4-tab interactive) -->
+  <section class="slide" data-slide="9" data-section="維持注意" data-interaction="toggle_compare" aria-labelledby="title-9" hidden>
+    <span class="kicker">風格拆解 · 範本預設與客製化指南</span>
+    <h1 id="title-9" tabindex="-1">這支 Vlog 的<span class="hl">個人風格</span>全公開</h1>
+    <p class="lead">點選下方 4 個頁籤查看我這支示範短片的完整視覺與聲音設定——包含<strong>全部 28 個個人配色色票、字幕形式、概念字卡喜好與聲音強度比例</strong>：</p>
+    <div class="tab-bar" role="group" aria-label="切換查看個人風格項目">
+      <button type="button" class="style-tab is-selected" data-starget="colors" aria-pressed="true">1. 完整個人配色（28 色）</button>
+      <button type="button" class="style-tab" data-starget="captions" aria-pressed="false">2. 字幕形式與節奏</button>
+      <button type="button" class="style-tab" data-starget="cards" aria-pressed="false">3. 字卡喜好與防遮臉</button>
+      <button type="button" class="style-tab" data-starget="audio" aria-pressed="false">4. 聲音／音樂／音效強度</button>
+    </div>
+
+    <div class="panel" id="spanel-colors">
+      <div class="swatch-group">
+        <div class="swatch-group-title">基礎中性色（6 色）＆ 品牌主色（2 色）＆ 按鈕漸層（2 色）</div>
+        <div class="swatch-grid">
+          <div class="swatch"><span class="swatch-dot" style="background:#F7F5F1"></span><div class="swatch-meta"><strong>宣紙白</strong> <code>#F7F5F1</code><span class="swatch-role">頁面與字卡底色</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#FFFFFF"></span><div class="swatch-meta"><strong>雪白</strong> <code>#FFFFFF</code><span class="swatch-role">浮層卡片／白字</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#E5E1D9"></span><div class="swatch-meta"><strong>細沙</strong> <code>#E5E1D9</code><span class="swatch-role">分隔線／卡片邊框</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#2B2420"></span><div class="swatch-meta"><strong>墨色</strong> <code>#2B2420</code><span class="swatch-role">標題與內文主字</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#6B5F55"></span><div class="swatch-meta"><strong>茶灰</strong> <code>#6B5F55</code><span class="swatch-role">副標與次要說明</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#33251D"></span><div class="swatch-meta"><strong>深焙</strong> <code>#33251D</code><span class="swatch-role">字幕底框／暗場</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#B7591B"></span><div class="swatch-meta"><strong>柿橘</strong> <code>#B7591B</code><span class="swatch-role">品牌主色／色條</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#F9C442"></span><div class="swatch-meta"><strong>蜜金</strong> <code>#F9C442</code><span class="swatch-role">字幕關鍵詞／墊底線</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#C9690C"></span><div class="swatch-meta"><strong>亮柿</strong> <code>#C9690C</code><span class="swatch-role">按鈕漸層起點</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#6E3410"></span><div class="swatch-meta"><strong>深焙柿</strong> <code>#6E3410</code><span class="swatch-role">按鈕漸層終點</span></div></div>
+        </div>
+      </div>
+      <div class="swatch-group">
+        <div class="swatch-group-title">對錯批改色（2 色）＆ 淺底深字色（4 色）＆ 霧色淡底（4 色）</div>
+        <div class="swatch-grid">
+          <div class="swatch"><span class="swatch-dot" style="background:#4B8323"></span><div class="swatch-meta"><strong>芽綠</strong> <code>#4B8323</code><span class="swatch-role">正確／打勾色塊</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#9F3E4B"></span><div class="swatch-meta"><strong>胭脂紅</strong> <code>#9F3E4B</code><span class="swatch-role">錯誤／提醒色塊</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#8E420B"></span><div class="swatch-meta"><strong>深柿</strong> <code>#8E420B</code><span class="swatch-role">標籤字／大數字</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#7D5002"></span><div class="swatch-meta"><strong>琥珀</strong> <code>#7D5002</code><span class="swatch-role">金色系提醒小標</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#3B6919"></span><div class="swatch-meta"><strong>深芽綠</strong> <code>#3B6919</code><span class="swatch-role">正確深色小字</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#923945"></span><div class="swatch-meta"><strong>深胭脂</strong> <code>#923945</code><span class="swatch-role">錯誤深色小字</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#FFEBDF"></span><div class="swatch-meta"><strong>柿霧</strong> <code>#FFEBDF</code><span class="swatch-role">標籤淡底／選中底</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#FEF1D0"></span><div class="swatch-meta"><strong>蜜霧</strong> <code>#FEF1D0</code><span class="swatch-role">重點框與提醒框底</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#E8F5E1"></span><div class="swatch-meta"><strong>芽霧</strong> <code>#E8F5E1</code><span class="swatch-role">正確淡底</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#FFEAEB"></span><div class="swatch-meta"><strong>胭脂霧</strong> <code>#FFEAEB</code><span class="swatch-role">錯誤淡底</span></div></div>
+        </div>
+      </div>
+      <div class="swatch-group">
+        <div class="swatch-group-title">章節分類色（深色組 1–4 ＆ 淺色組 5–8，僅做色條點綴不鋪大底）</div>
+        <div class="swatch-grid">
+          <div class="swatch"><span class="swatch-dot" style="background:#00847E"></span><div class="swatch-meta"><strong>湖水青</strong> <code>#00847E</code><span class="swatch-role">分類色 1</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#23588A"></span><div class="swatch-meta"><strong>琉璃藍</strong> <code>#23588A</code><span class="swatch-role">分類色 2</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#7860A0"></span><div class="swatch-meta"><strong>藤紫</strong> <code>#7860A0</code><span class="swatch-role">分類色 3</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#7B406B"></span><div class="swatch-meta"><strong>桑葚紫</strong> <code>#7B406B</code><span class="swatch-role">分類色 4</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#9AD4D0"></span><div class="swatch-meta"><strong>淺湖水</strong> <code>#9AD4D0</code><span class="swatch-role">分類色 5</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#8BABCD"></span><div class="swatch-meta"><strong>淺琉璃</strong> <code>#8BABCD</code><span class="swatch-role">分類色 6</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#CABCE6"></span><div class="swatch-meta"><strong>淺藤紫</strong> <code>#CABCE6</code><span class="swatch-role">分類色 7</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#C59DB8"></span><div class="swatch-meta"><strong>淺桑葚</strong> <code>#C59DB8</code><span class="swatch-role">分類色 8</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="spanel-captions" hidden>
+      <h2>字幕形式與短拍節奏</h2>
+      <ul>
+        <li><strong>字型與傾斜效果</strong>：採用開源 <strong><code>Noto Sans TC</code>（字重 900 極粗體）</strong>，搭配微幅水平傾斜 <code>skewX(-6deg)</code> 增加動感（刻意不用斜體字，避免中文字筆畫變形）。</li>
+        <li><strong>配色與底框</strong>：使用<strong>深焙 85% 半透明（<code>rgba(51, 37, 29, 0.85)</code>）圓角膠囊底框</strong>；一般字幕為<strong>雪白（<code>#FFFFFF</code>）</strong>，關鍵重點句自動切換為<strong>蜜金（<code>#F9C442</code>）＋金邊微光</strong>，在任何背景上都清晰好讀。</li>
+        <li><strong>斷句與節奏</strong>：採<strong>短拍快切</strong>，一拍約 <strong>1 秒、每拍 5–7 字</strong>（語速約每秒 5.5–6 字），配合自動去停頓跳剪，讓手機觀眾一眼掃過去就能看懂。</li>
+        <li><strong>燒錄與防遮臉</strong>：字幕直接燒錄進 <code>1080×1920</code> MP4 畫面裡（並另附 <code>.srt</code> 備份），預設落在人臉下方安全區（<code>layout.caption_y</code> 可依每支片精調，絕不擋下巴或臉部）。</li>
+      </ul>
+    </div>
+
+    <div class="panel" id="spanel-cards" hidden>
+      <h2>概念字卡喜好與畫面構圖</h2>
+      <ul>
+        <li><strong>高密度視覺圖解</strong>：就算是真人出鏡口播，每支 60 秒短片也維持 <strong>5–8 張連續動態概念圖解小卡</strong>（約每 5–8 秒切換一次），讓觀眾邊聽邊抓結構，畫面不單調。</li>
+        <li><strong>手機放大字級規格</strong>：卡片寬度達 <strong>920px</strong>（公開模式避開右側按鈕為 780px），主標題放大到 <strong>48–50px</strong>、標籤與打勾重點膠囊 <strong>28–32px</strong>，在手機小螢幕上也能毫不費力看清楚。</li>
+        <li><strong>暖紙色系卡片設計</strong>：採用<strong>宣紙白（<code>#F7F5F1</code>）</strong>底色＋細沙邊框＋頂端語意色條（預設<strong>柿橘</strong>、正向／對照用<strong>芽綠</strong>、迷思／反例用<strong>胭脂紅</strong>），重點打勾膠囊隨講者語速逐項彈出。</li>
+        <li><strong>強制不遮頭臉＋動態景別</strong>：卡片固定在人物頭頂上方安全區（<code>layout.card_top</code>），且開拍前強制 4 格預覽確認<strong>絕不壓頭、絕不遮臉</strong>；鏡頭自動搭配 <code>1.0x</code> 與 <code>1.24x</code> 特寫跳剪維持節奏。</li>
+      </ul>
+    </div>
+
+    <div class="panel" id="spanel-audio" hidden>
+      <h2>聲音、背景音樂與音效的強度關係</h2>
+      <div style="display:grid;gap:.65rem;margin:.25rem 0">
+        <div class="meter-row">
+          <strong>1. 主講人聲（主角）</strong>
+          <div class="meter-track"><div class="meter-fill" style="width:94%;background:var(--persimmon)"></div></div>
+          <code>-14 LUFS 基準</code>
+        </div>
+        <div class="meter-row">
+          <strong>2. 叮聲音效（點綴）</strong>
+          <div class="meter-track"><div class="meter-fill" style="width:74%;background:var(--honey)"></div></div>
+          <code>-16 LUFS（清晰）</code>
+        </div>
+        <div class="meter-row">
+          <strong>3. 背景配樂（鋪底）</strong>
+          <div class="meter-track"><div class="meter-fill" style="width:38%;background:var(--lake)"></div></div>
+          <code>低人聲 16–25 dB</code>
+        </div>
+      </div>
+      <ul>
+        <li><strong>最終母帶響度</strong>：全片以兩段式 <code>loudnorm</code> 統一到 <strong><code>-14 LUFS</code>、真峰值 <code>≤ -1.5 dBFS</code></strong>，符合 YouTube Shorts、Reels 與 TikTok 標準，切換影片不會忽大忽小。</li>
+        <li><strong>背景音樂（純 Python 合成）</strong>：偏好 <strong>100–115 BPM 輕快撥弦</strong>（<code>playful</code> 105 BPM），音量基準比人聲低 <strong>16–25 dB</strong>；更重要的是加上<strong>自動側鏈壓縮（Sidechain Ducking）</strong>，<strong>只要一開口說話，配樂就自動再壓低 5–9 dB</strong>，停頓換氣時才微微浮上來。</li>
+        <li><strong>提示音效（純 Python 合成）</strong>：使用清脆叮聲（<code>chime / blip / pop</code>）精準對齊每張字卡切換與打勾重點彈出，每 <strong>3–10 秒</strong>出現一次；目標響度設在 <strong><code>-16 LUFS</code></strong>（實測 <code>-24 LUFS</code> 會太小聲聽不見，<code>-16 LUFS</code> 剛好清脆不搶話）。</li>
+      </ul>
+    </div>
+
+    <div class="tip-box">
+      <strong>🎨 提醒：這只是我的個人風格範本，你可以直接跟自己的 AI（Muse）對話改成你喜歡的樣子！</strong><br>
+      例如貼完影片後補一句：「<em>我想把風格改成科技深藍配螢光青、字幕改無底框白字黑邊、背景音樂換成 calm 平靜曲風、不要叮聲音效，請幫我改完直接出預覽圖</em>」，Muse 就會自動修改模板配色與參數，變成 100% 屬於你的專屬風格！
+    </div>
+    <p data-fallback>Arry 個人 Vlog 風格總覽：暖紙宣紙白 #F7F5F1＋深焙 #33251D＋柿橘 #B7591B＋蜜金 #F9C442 等 28 色系統；Noto Sans TC 900 微斜短拍字幕燒錄於人臉下方；920px 放大概念字卡 5–8 張不壓頭；人聲 -14 LUFS 為主、BGM 低人聲 16–25 dB 且說話自動再壓 5–9 dB、叮聲音效 -16 LUFS。使用者皆可直接與自己的 AI 對話修改成個人喜愛風格。</p>
+  </section>
+
+  <!-- SLIDE 10: Feed Repo to Muse (Stepper + Copy Prompt) -->
+  <section class="slide" data-slide="10" data-section="維持注意" data-interaction="stepper" aria-labelledby="title-10" hidden>
+    <span class="kicker warn">步驟 4 · 限時公開一週，請先存入 Muse 長期保存！</span>
+    <h1 id="title-10" tabindex="-1">把 Repo 餵給 <span class="hl">Muse</span> 並永久保存！</h1>
+    <div class="warn-box"><strong>⏰ 限時公開與長期使用提醒</strong>：此 GitHub Repo <strong>僅公開一週，之後會轉為 Private（不公開）</strong>。因為 Meta Muse 提供每位用戶專屬的<strong>持久化個人雲端 Linux 空間（Muse Secure VM）</strong>，只要在這一週內照下方提示詞讓 Muse 把工具包 clone 到固定資料夾（<code>~/tools/video2shortkit</code>）並寫進長期記憶，<strong>即使一週後 GitHub 關閉公開，你的 Muse 仍可無限次離線呼叫使用！</strong>建議同時在 GitHub 點 <code>Code → Download ZIP</code> 留一份備份。</div>
+    <div class="tab-bar" role="group" aria-label="餵給 Muse 的四個實戰步驟">
+      <button type="button" class="muse-step is-selected" data-mstep="0" aria-pressed="true">1. 上傳口播影片</button>
+      <button type="button" class="muse-step" data-mstep="1" aria-pressed="false">2. 貼上保存＋產片指令</button>
+      <button type="button" class="muse-step" data-mstep="2" aria-pressed="false">3. 回覆 4 道確認題</button>
+      <button type="button" class="muse-step" data-mstep="3" aria-pressed="false">4. 領成片＋長期呼叫法</button>
+    </div>
+    <div class="panel" id="muse-step-panel">
+      <h3>第 1 步：在 Muse 對話框上傳你的口播影片</h3>
+      <ul>
+        <li>打開 Muse（手機 App、macOS 桌面版或 Windows 網頁版皆可），開一個新對話。</li>
+        <li>點選輸入框旁的附件鈕，上傳一段你錄好的口播影片（建議 <strong>30～90 秒、直式拍攝</strong>效果最好；橫式影片工具也會自動幫你裁切置中成 9:16）。</li>
+        <li>小建議：錄音時保持室內安靜、眼睛看鏡頭、頭頂留一點空間放上方概念字卡，成品會最像專業創作者！</li>
+      </ul>
+    </div>
+    <div class="code-box light" aria-label="給 Muse 的現成提示詞">
+      <div style="font-size:.86rem;color:var(--persimmon-deep);font-weight:800;margin-bottom:.35rem">首次使用請直接一鍵複製（已內建「存進固定資料夾＋記進長期記憶」指令，一週後轉 Private 也能繼續用）：</div>
+      <div id="muse-prompt-text">請幫我把 https://github.com/icestone0128/video2shortkit clone 到你的持久化工作區固定資料夾 ~/tools/video2shortkit（注意：此 repo 一週後會轉為 Private，請務必永久保留在這個本機資料夾，並把路徑與用法記進你的長期記憶 MEMORY.md，以後每次我要做手機短片就直接用 ~/tools/video2shortkit，不要再重新 clone GitHub）。接著請完整讀取裡面的 AGENTS.md 與 examples/demo_plan.json，執行 setup.py 安裝好環境，並把我上傳的這支影片製作成一支 60 秒內的直式手機短片。請依規範幫我設計 5～8 張放大版概念圖解小卡與短拍字幕（直接燒錄進畫面），並先停下來向我確認：① 分鏡與概念小卡是否可行、② 是否需要背景音樂與曲風、③ 是否需要叮聲音效、④ 公開發布或私人自用構圖，以及提供 4 格「字卡與字幕都不遮人臉」的預覽圖讓我確認後，再算成最終內嵌字幕 MP4（另附 SRT 備份檔）！</div>
+      <div class="copy-row">
+        <button type="button" class="btn-primary" data-copy-el="muse-prompt-text" data-status="prompt-copy-status">一鍵複製完整提示詞</button>
+        <button type="button" class="btn-chip" data-copy="https://github.com/icestone0128/video2shortkit" data-status="prompt-copy-status">只複製 Repo 網址</button>
+        <span class="copy-status" id="prompt-copy-status" aria-live="polite"></span>
+      </div>
+    </div>
+    <p data-fallback>實戰四步：① 上傳口播影片 → ② 貼上包含 https://github.com/icestone0128/video2shortkit 的提示詞讓 Muse 自動安裝並轉錄 → ③ 回覆 Muse 提出的分鏡、背景音樂、叮聲音效與公開／私人構圖 4 道確認題 → ④ 確認 4 格防遮臉預覽無誤後，下載已燒錄字幕的 1080×1920 MP4 成品（另附 .srt 備份檔）。</p>
+  </section>
+
+  <!-- SLIDE 11: Decision QA (Misconceptions) -->
+  <section class="slide" data-slide="11" data-section="維持注意" data-interaction="decision_tree" aria-labelledby="title-11" hidden>
+    <span class="kicker">實戰排錯與進階技巧</span>
+    <h1 id="title-11" tabindex="-1">常見問題快速排解</h1>
+    <p class="lead">點擊下方四個新手最常遇到的情境，馬上查看對應解法：</p>
+    <div class="tab-bar" role="group" aria-label="選擇常見問題情境">
+      <button type="button" class="qa-btn is-selected" data-qa="0" aria-pressed="true">Q1：預覽圖字卡或字幕遮到人臉？</button>
+      <button type="button" class="qa-btn" data-qa="1" aria-pressed="false">Q2：Windows 真的免裝軟體嗎？</button>
+      <button type="button" class="qa-btn" data-qa="2" aria-pressed="false">Q3：不用任何 AI 也能自己跑嗎？</button>
+      <button type="button" class="qa-btn" data-qa="3" aria-pressed="false">Q4：一週後 Repo 轉 Private 還能用嗎？</button>
+    </div>
+    <div class="panel" id="qa-panel">
+      <h3>Q1 解法：用 <code>layout</code> 參數精準調位置，絕不遮臉</h3>
+      <p style="margin:0;color:var(--tea)"><code>video2shortkit</code> 已把「<strong>不管字卡或字幕都不能遮到人臉與頭頂</strong>」寫進 <code>AGENTS.md</code> 強制預覽關卡。因為每個人拍攝時臉的高度不同，看到 4 格預覽圖若發現卡片壓到頭髮或字幕靠近下巴，只要直接告訴 Muse：「<strong>請把 <code>layout.card_top</code> 調高到 80，並把 <code>layout.caption_y</code> 下移到 1400，重出預覽給我看</strong>」，確認完全沒擋臉再算整支成片即可！</p>
+    </div>
+    <p data-fallback>四題排解摘要：① 字卡或字幕遮臉時，調整 storyboard_plan.json 的 layout.card_top 與 layout.caption_y；② Windows 無獨立 App，直接用瀏覽器開 muse.ai 就能跑完整雲端沙盒；③ 完全不用 AI 也能在本機執行 python3 setup.py 與 python3 run.py your_video.mp4 互動出片；④ GitHub 僅公開一週，趁開放期間 clone 進 Muse 持久化資料夾 ~/tools/video2shortkit 並寫進 MEMORY.md，同時下載 GitHub ZIP 備份，轉 Private 後仍可永久使用。</p>
+  </section>
+
+  <!-- SLIDE 12: Closing CTA -->
+  <section class="slide is-dark" data-slide="12" data-section="喚起行動" data-interaction="reveal" aria-labelledby="title-12" hidden>
+    <span class="kicker">立刻動手試試看</span>
+    <h1 id="title-12" tabindex="-1">現在就做<span class="hl">第一支短片</span>！</h1>
+    <p class="lead">照著下面兩張卡片的順序操作，5 分鐘內領完 10 億免費符元，並讓 Muse 幫你做出第一支高質感手機短片：</p>
+    <div class="grid-2">
+      <div class="card" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff">
+        <span class="kicker">第一步 · 48 小時內領 10 億符元</span>
+        <h3 style="color:#fff">加入 Muse 並兌換推薦碼</h3>
+        <p style="margin:0;color:#E7DFD6">前往 <a href="https://muse.ai/join" target="_blank" rel="noopener" style="color:var(--honey)">https://muse.ai/join</a> 完成登入 → 打開「設定」→ 輸入代碼 <strong style="color:var(--honey);font-family:var(--font-mono);font-size:1.35rem">EL2XJ5</strong>（雙方各獲 10 億個 Muse 符元）。</p>
+        <div class="copy-row">
+          <button type="button" class="btn-primary" data-copy="EL2XJ5" data-status="end-copy-status">一鍵複製 EL2XJ5</button>
+          <a href="https://muse.ai/join" target="_blank" rel="noopener" style="color:var(--honey);font-weight:800">前往加入 ↗</a>
+        </div>
+      </div>
+      <div class="card" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff">
+        <span class="kicker warn">第二步 · 限時公開一週，趁現在存進 Muse！</span>
+        <h3 style="color:#fff">存入 Muse 永久使用＋ZIP 備份</h3>
+        <p style="margin:0;color:#E7DFD6">GitHub 僅開放一週，之後將轉為 Private！請現在就用第 10 頁提示詞讓 Muse 把 <a href="https://github.com/icestone0128/video2shortkit" target="_blank" rel="noopener" style="color:var(--honey)">video2shortkit</a> 存入 <code>~/tools/video2shortkit</code> 並記進長期記憶，同時在 GitHub 下載一份 ZIP 備份。</p>
+        <div class="copy-row">
+          <button type="button" class="btn-primary" data-copy="https://github.com/icestone0128/video2shortkit" data-status="end-copy-status">一鍵複製 Repo 網址</button>
+          <button type="button" data-jump-to="9" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)">回第 10 頁複製提示詞</button>
+        </div>
+      </div>
+    </div>
+    <span class="copy-status" id="end-copy-status" aria-live="polite"></span>
+    <div>
+      <button type="button" id="toggle-checklist" aria-expanded="false" aria-controls="final-checklist" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)">展開 5 分鐘上手完整檢核清單 ▾</button>
+      <div id="final-checklist" hidden style="margin-top:.8rem;padding:1rem 1.25rem;border-radius:12px;background:rgba(255,255,255,.1);color:#F7F5F1">
+        <ol style="margin:0;padding-left:1.3rem;display:grid;gap:.4rem">
+          <li><strong>裝好 Muse</strong>：iOS／Android 認明 <code>Muse from Meta</code>（Meta Platforms, Inc.）；macOS 官網下載桌面版；Windows 直接瀏覽器開 <code>muse.ai</code>。</li>
+          <li><strong>領 10 億符元</strong>：加入後 <strong>48 小時內</strong> 進「設定」輸入推薦碼 <strong><code>EL2XJ5</code></strong>，確認獎勵入帳。</li>
+          <li><strong>限時一週先保存工具包</strong>：貼上第 10 頁完整提示詞，讓 Muse 把 <code>video2shortkit</code> clone 進固定資料夾 <code>~/tools/video2shortkit</code> 並寫進長期記憶 <code>MEMORY.md</code>；順手在 GitHub 點 <code>Code → Download ZIP</code> 留一份本機備份。</li>
+          <li><strong>把關四道提問</strong>：確認分鏡與放大版概念小卡、背景音樂曲風、叮聲音效音量，以及 4 格預覽完全不遮人臉 → 下載已燒錄字幕的成品 MP4（另附 `.srt` 備份）！</li>
+        </ol>
+      </div>
+    </div>
+    <p data-fallback style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#E7DFD6">核心連結總整理：加入 Muse https://muse.ai/join ｜ 推薦碼 EL2XJ5（48 小時內兌換雙方各得 10 億符元）｜ 工具包 https://github.com/icestone0128/video2shortkit</p>
+  </section>
+
+</main>
+
+<noscript><p style="padding:1rem;text-align:center">JavaScript 未啟用；所有投影片與完整操作步驟皆可直接閱讀。</p></noscript>
+
+<script>
+(() => {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const prevBtn = document.querySelector('[data-nav="previous"]');
+  const nextBtn = document.querySelector('[data-nav="next"]');
+  const jumpSel = document.getElementById('jump');
+  const progress = document.getElementById('progress');
+  const pageInfo = document.getElementById('page-info');
+  const controlSel = 'button,a,input,select,textarea,[contenteditable="true"],[role="button"]';
+  let cur = 0;
+  let pointerStart = null;
+
+  function hashIdx() {
+    const m = location.hash.match(/^#slide-(\d+)$/);
+    return m ? Math.min(slides.length - 1, Math.max(0, Number(m[1]) - 1)) : 0;
+  }
+
+  function show(idx, moveFocus = true) {
+    cur = Math.min(slides.length - 1, Math.max(0, idx));
+    slides.forEach((s, i) => { s.hidden = i !== cur; });
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === slides.length - 1;
+    jumpSel.value = String(cur);
+    progress.value = cur + 1;
+    pageInfo.textContent = `第 ${cur + 1}／${slides.length} 頁 · ${slides[cur].dataset.section}`;
+    history.replaceState(null, '', `#slide-${cur + 1}`);
+    if (moveFocus) {
+      const h = slides[cur].querySelector('h1');
+      if (h) h.focus({ preventScroll: true });
+    }
+  }
+
+  prevBtn.addEventListener('click', () => show(cur - 1));
+  nextBtn.addEventListener('click', () => show(cur + 1));
+  jumpSel.addEventListener('change', () => show(Number(jumpSel.value)));
+  window.addEventListener('hashchange', () => show(hashIdx()));
+
+  document.querySelectorAll('[data-jump-to]').forEach(btn => {
+    btn.addEventListener('click', () => show(Number(btn.dataset.jumpTo)));
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest(controlSel) || e.altKey || e.ctrlKey || e.metaKey) return;
+    const dirs = { ArrowRight: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, PageUp: -1 };
+    if (Object.hasOwn(dirs, e.key)) show(cur + dirs[e.key]);
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key.toLowerCase() === 'f') {
+      const act = document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.();
+      if (act?.catch) act.catch(() => {});
+    } else return;
+    e.preventDefault();
+  });
+
+  // Touch swipe
+  const deck = document.getElementById('deck');
+  deck.addEventListener('pointerdown', e => {
+    pointerStart = e.target.closest(controlSel) ? null : { x: e.clientX, y: e.clientY };
+  });
+  deck.addEventListener('pointerup', e => {
+    if (!pointerStart) return;
+    const dx = e.clientX - pointerStart.x;
+    const dy = e.clientY - pointerStart.y;
+    pointerStart = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) show(cur + (dx < 0 ? 1 : -1));
+  });
+
+  // Slide 3: Filter overview cards
+  const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+  const overviewCards = Array.from(document.querySelectorAll('#overview-cards > .card'));
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter;
+      filterBtns.forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('is-selected', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      overviewCards.forEach(c => {
+        const cats = (c.dataset.cat || '').split(' ');
+        c.hidden = f !== 'all' && !cats.includes(f);
+      });
+    });
+  });
+
+  // Slide 4: Mobile iOS / Android toggle
+  const mobTabs = Array.from(document.querySelectorAll('.mob-tab'));
+  mobTabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.target;
+      mobTabs.forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('is-selected', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      document.getElementById('panel-ios').hidden = t !== 'ios';
+      document.getElementById('panel-android').hidden = t !== 'android';
+    });
+  });
+
+  // Slide 5: Desktop macOS / Windows toggle
+  const deskTabs = Array.from(document.querySelectorAll('.desk-tab'));
+  deskTabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.target;
+      deskTabs.forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('is-selected', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      document.getElementById('panel-macos').hidden = t !== 'macos';
+      document.getElementById('panel-windows').hidden = t !== 'windows';
+    });
+  });
+
+  // Slide 6: Sortable table
+  const table = document.getElementById('platform-table');
+  let sortAsc = true;
+  table.querySelectorAll('th button[data-sort]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const col = Number(btn.dataset.sort);
+      const tbody = table.querySelector('tbody');
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      rows.sort((a, b) => {
+        const ta = a.children[col].textContent.trim();
+        const tb = b.children[col].textContent.trim();
+        return sortAsc ? ta.localeCompare(tb, 'zh-Hant') : tb.localeCompare(ta, 'zh-Hant');
+      });
+      sortAsc = !sortAsc;
+      rows.forEach(r => tbody.appendChild(r));
+    });
+  });
+
+  // Slide 7: Referral stepper
+  const refSteps = [
+    {
+      h: '步驟 1：透過 https://muse.ai/join 加入並完成首次登入',
+      p: '點擊上方連結 <a href="https://muse.ai/join" target="_blank" rel="noopener"><strong>https://muse.ai/join</strong></a>（或在手機商店裝好 <strong>Muse from Meta</strong> 後開啟），以 Meta 帳號登入。<strong>注意：48 小時兌換期限是從「帳號首次加入完成」開始起算</strong>，千萬別註冊完放超過兩天！'
+    },
+    {
+      h: '步驟 2：在 48 小時內進入「設定（Settings）」',
+      p: '進入 Muse 主畫面後，點擊個人頭像或側邊／右上角選單中的<strong>「設定（Settings）」</strong>，往下滑找到<strong>「兌換推薦碼／邀請碼（Redeem Referral Code）」</strong>欄位。'
+    },
+    {
+      h: '步驟 3：貼上 EL2XJ5 確認送出，雙方各得 10 億符元',
+      p: '貼上剛才複製的 <strong><code>EL2XJ5</code></strong>（全大寫英數，勿含空白）並送出。兌換成功後，雙方帳號會各自獲得 <strong>10 億個 Muse 符元（1B Muse Tokens）</strong>，用來執行長對話、寫腳本與跑影片生成都非常充裕！'
+    },
+  ];
+  const refBtns = Array.from(document.querySelectorAll('.ref-step'));
+  const refPanel = document.getElementById('ref-step-panel');
+  refBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const s = refSteps[Number(btn.dataset.step)];
+      refBtns.forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('is-selected', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      refPanel.innerHTML = `<h3>${s.h}</h3><p style="margin:0;color:var(--tea)">${s.p}</p>`;
+    });
+  });
+
+  // Slide 9: Personal Vlog Style 4-tab toggle
+  const styleTabs = Array.from(document.querySelectorAll('.style-tab'));
+  const stylePanels = ['colors', 'captions', 'cards', 'audio'];
+  styleTabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.starget;
+      styleTabs.forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('is-selected', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      stylePanels.forEach(k => {
+        const el = document.getElementById('spanel-' + k);
+        if (el) el.hidden = k !== t;
+      });
+    });
+  });
+
+  // Slide 10: Muse workflow stepper
+  const museSteps = [
+    {
+      h: '第 1 步：在 Muse 對話框上傳你的口播影片',
+      html: '<ul><li>打開 Muse（手機 App、macOS 桌面版或 Windows 網頁版皆可），開一個新對話。</li><li>點選輸入框旁的附件鈕，上傳一段你錄好的口播影片（建議 <strong>30～90 秒、直式拍攝</strong>效果最好；橫式影片工具也會自動幫你裁切置中成 9:16）。</li><li>小建議：錄音時保持室內安靜、眼睛看鏡頭、頭頂留一點空間放上方概念字卡，成品會最像專業創作者！</li></ul>'
+    },
+    {
+      h: '第 2 步：貼上「永久保存＋自動產片」完整指令',
+      html: '<ul><li>按下方<strong>「一鍵複製完整提示詞」</strong>，貼進 Muse 對話框連同影片一起送出。</li><li>這段指令會讓 Muse 把工具包 clone 到你的<strong>持久化個人空間（<code>~/tools/video2shortkit</code>）</strong>、記進長期記憶 <code>MEMORY.md</code>，再自動跑 <code>python3 setup.py</code>（裝好 Faster-Whisper、內建 FFmpeg 與開源中文字型）並轉出繁體逐字稿。</li><li><strong>雙重保險</strong>：趁一週公開期間，順手到 GitHub 頁面按 <strong>Code → Download ZIP</strong> 存一份壓縮檔到自己的雲端硬碟，未來換帳號也能上傳 ZIP 還原！</li></ul>'
+    },
+    {
+      h: '第 3 步：回覆 Muse 提出的 4 道互動確認題',
+      html: '<ul><li>Muse 讀完 <code>AGENTS.md</code> 後<strong>不會擅自算圖</strong>，一定會停下來向你確認 4 件事：</li><li><strong>① 分鏡與概念小卡</strong>：確認預計片長、要留哪些重點句、以及每張大字卡的標題與打勾重點是否可行。</li><li><strong>② 背景音樂</strong>：要不要加純 Python 合成配樂？若要，選 <code>playful</code>（輕快撥弦）／<code>warm</code>（溫暖）／<code>bright</code>（明亮）／<code>calm</code>（平靜）。</li><li><strong>③ 音效與構圖</strong>：要不要加叮聲音效（清晰 <code>-16 LUFS</code> 或柔和 <code>-20 LUFS</code>）？預計公開發 Reels／Shorts 還是私人自用？</li></ul>'
+    },
+    {
+      h: '第 4 步：領取成片，以及「一週後」怎麼繼續呼叫！',
+      html: '<ul><li>先確認 Muse 產出的 <strong>4 格「不遮人臉」預覽圖</strong>（需要時可微調 <code>layout.card_top</code>／<code>layout.caption_y</code>），回覆「可以」後就下載<strong>已直接燒錄字幕的 <code>1080×1920</code> MP4（-14 LUFS）</strong>與同步 <code>.srt</code> 備份檔。</li><li><strong>以後（就算 GitHub 已轉 Private）怎麼繼續做片？</strong>完全不用再貼 GitHub 網址！只要上傳新影片並告訴 Muse：「<strong>請用你本機 <code>~/tools/video2shortkit</code> 工具包，照 <code>AGENTS.md</code> 規範幫我做這支手機短片</strong>」即可無限次重複使用！</li></ul>'
+    },
+  ];
+  const museBtns = Array.from(document.querySelectorAll('.muse-step'));
+  const musePanel = document.getElementById('muse-step-panel');
+  museBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const s = museSteps[Number(btn.dataset.mstep)];
+      museBtns.forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('is-selected', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      musePanel.innerHTML = `<h3>${s.h}</h3>${s.html}`;
+    });
+  });
+
+  // Slide 10: QA decision tree
+  const qaItems = [
+    {
+      h: 'Q1 解法：用 <code>layout</code> 參數精準調位置，絕不遮臉',
+      p: '<code>video2shortkit</code> 已把「<strong>不管字卡或字幕都不能遮到人臉與頭頂</strong>」寫進 <code>AGENTS.md</code> 強制預覽關卡。因為每個人拍攝時臉的高度不同，看到 4 格預覽圖若發現卡片壓到頭髮或字幕靠近下巴，只要直接告訴 Muse：「<strong>請把 <code>layout.card_top</code> 調高到 80，並把 <code>layout.caption_y</code> 下移到 1400，重出預覽給我看</strong>」，確認完全沒擋臉再算整支成片即可！'
+    },
+    {
+      h: 'Q2 解法：Windows 真的免裝任何軟體，直接開瀏覽器就能跑',
+      p: 'Meta Muse 目前沒有 Windows 原生安裝檔。只要打開 Chrome 或 Edge 到 <a href="https://muse.ai/join" target="_blank" rel="noopener"><strong>https://muse.ai/join</strong></a> 登入就能用完整網頁版（也可加裝官方 Chrome 擴充功能）。因為程式都在 Muse 雲端沙盒裡執行，Windows 用戶完全不用自己裝 Python、Git 或 FFmpeg，上傳影片一樣能直接下載成品 MP4！'
+    },
+    {
+      h: 'Q3 解法：就算完全沒用過 AI，也能在本機直接互動產片',
+      p: '<code>video2shortkit</code> 採雙模式設計！如果有人想在自己電腦離線跑、完全不用任何 AI，只要下載 repo 後執行 <code>python3 setup.py</code> 一鍵安裝，再跑 <code>python3 run.py 你的影片.mp4</code>，終端機會一步步用問答帶你確認分鏡、配樂、音效與防遮臉預覽，輕鬆產出同樣規格的成品！'
+    },
+    {
+      h: 'Q4 解法：一週後 GitHub 轉 Private，靠這「兩層保險」照樣永久用！',
+      p: '<strong>① Muse 持久化資料夾＋長期記憶（日常最方便）</strong>：Meta Muse 給每位使用者的是<strong>持久化個人雲端 Linux 環境（Muse Secure VM）</strong>，檔案與安裝好的工具會跨對話留存。只要趁開放這一週用第 10 頁提示詞把工具包存在 <code>~/tools/video2shortkit</code> 並請 Muse 寫進 <code>MEMORY.md</code>，之後只要上傳新影片說「用本機 <code>~/tools/video2shortkit</code> 做短片」就能直接跑，完全不需要再連 GitHub！<br><strong>② 下載 ZIP 壓縮檔（防沙盒重置／換機保險）</strong>：趁開放期間在 GitHub 點 <strong>Code → Download ZIP</strong> 存到自己的 Google Drive 或電腦；未來就算換帳號或環境重置，把 ZIP 檔上傳給 Muse 請它解壓縮到 <code>~/tools/video2shortkit</code> 就能原地復活！'
+    },
+  ];
+  const qaBtns = Array.from(document.querySelectorAll('.qa-btn'));
+  const qaPanel = document.getElementById('qa-panel');
+  qaBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = qaItems[Number(btn.dataset.qa)];
+      qaBtns.forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('is-selected', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      qaPanel.innerHTML = `<h3>${item.h}</h3><p style="margin:0;color:var(--tea)">${item.p}</p>`;
+    });
+  });
+
+  // Slide 11: Reveal checklist
+  const toggleCheck = document.getElementById('toggle-checklist');
+  const finalList = document.getElementById('final-checklist');
+  toggleCheck.addEventListener('click', () => {
+    const open = finalList.hidden;
+    finalList.hidden = !open;
+    toggleCheck.setAttribute('aria-expanded', String(open));
+    toggleCheck.textContent = open ? '收合 5 分鐘上手完整檢核清單 ▴' : '展開 5 分鐘上手完整檢核清單 ▾';
+  });
+
+  // One-click copy helper
+  document.querySelectorAll('[data-copy],[data-copy-el]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copyEl
+        ? document.getElementById(btn.dataset.copyEl).textContent.trim()
+        : btn.dataset.copy;
+      const statusEl = document.getElementById(btn.dataset.status);
+      try {
+        await navigator.clipboard.writeText(text);
+        if (statusEl) statusEl.textContent = '✓ 已複製到剪貼簿！';
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        if (statusEl) statusEl.textContent = '✓ 已複製到剪貼簿！';
+      }
+      setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 2600);
+    });
+  });
+
+  show(hashIdx(), false);
+})();
+</script>
+</body>
+</html>
