@@ -447,7 +447,20 @@ def build_audio_mix(base_mp4: Path, plan: dict, dur: float, work_dir: Path) -> P
     """Synthesize pure-Python BGM & SFX (when enabled), duck BGM under voice, normalize to -14 LUFS."""
     ffmpeg = get_ffmpeg()
     voice_wav = work_dir / "voice_raw.wav"
-    run_cmd([ffmpeg, "-y", "-i", str(base_mp4), "-vn", "-ar", "48000", "-ac", "2", str(voice_wav)])
+    voice_af_parts = []
+    head_mute = float(plan.get("head_mute") or 0.0)
+    tail_mute = float(plan.get("tail_mute") or 0.0)
+    if head_mute > 0.01:
+        # Silence stray vocal bleed in the opening lead-in + gentle 60ms fade-in (BGM still plays cleanly)
+        voice_af_parts.append(f"volume=enable='between(t,0,{head_mute:.3f})':volume=0,afade=t=in:st={head_mute:.3f}:d=0.06")
+    if tail_mute > 0.01 and dur > tail_mute + 0.1:
+        ts = max(0.0, dur - tail_mute)
+        voice_af_parts.append(f"afade=t=out:st={max(0.0, ts - 0.06):.3f}:d=0.06,volume=enable='between(t,{ts:.3f},{dur + 1.0:.3f})':volume=0")
+    v_cmd = [ffmpeg, "-y", "-i", str(base_mp4), "-vn"]
+    if voice_af_parts:
+        v_cmd += ["-af", ",".join(voice_af_parts)]
+    v_cmd += ["-ar", "48000", "-ac", "2", str(voice_wav)]
+    run_cmd(v_cmd)
     voice_lufs = measure_lufs(voice_wav)["lufs"]
 
     current_mix = voice_wav
