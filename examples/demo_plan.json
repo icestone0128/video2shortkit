@@ -1,0 +1,72 @@
+{
+  "title": "提問背後的問題意識（範例分鏡）",
+  "duration": 24.0,
+  "publish_mode": "private",
+  "bgm": {
+    "enabled": true,
+    "mood": "playful",
+    "bpm": 105
+  },
+  "sfx": {
+    "enabled": true,
+    "target_lufs": -16.0
+  },
+  "shots": [
+    { "start": 0.0,  "end": 8.0,  "closeup": false },
+    { "start": 8.0,  "end": 16.0, "closeup": true },
+    { "start": 16.0, "end": 24.0, "closeup": false }
+  ],
+  "cards": [
+    {
+      "id": 1,
+      "start": 0.0,
+      "end": 8.0,
+      "tag": "卡關場景",
+      "step_label": "01 / 03",
+      "icon": "question",
+      "tone": "rouge",
+      "title": "開口發問，對方卻聽不懂？",
+      "subtitle": "問題太多卻沒有焦點，最後只好沉默",
+      "chips": [
+        { "text": "對方一臉困惑", "at": 2.5, "style": "bad" },
+        { "text": "反問問題是什麼", "at": 5.0, "style": "bad" }
+      ]
+    },
+    {
+      "id": 2,
+      "start": 8.0,
+      "end": 16.0,
+      "tag": "核心解法",
+      "step_label": "02 / 03",
+      "icon": "checklist",
+      "tone": "sprout",
+      "title": "先定「問題意識」",
+      "subtitle": "把眾多問題收束成一個核心方向",
+      "chips": [
+        { "text": "✓ 具體目標", "at": 10.0, "style": "ok" },
+        { "text": "✓ 明確前提", "at": 12.5, "style": "ok" }
+      ]
+    },
+    {
+      "id": 3,
+      "start": 16.0,
+      "end": 24.0,
+      "tag": "關鍵比喻",
+      "step_label": "03 / 03",
+      "icon": "network",
+      "tone": "brand",
+      "title": "就像抓住「肉粽頭」",
+      "subtitle": "一拉起來，串聯所有相關提問",
+      "chips": []
+    }
+  ],
+  "beats": [
+    { "id": 1, "start": 0.0,  "end": 2.5,  "text": "開口發問的時候", "emphasis": false, "highlight": "" },
+    { "id": 2, "start": 2.5,  "end": 5.0,  "text": "對方一臉困惑", "emphasis": true,  "highlight": "" },
+    { "id": 3, "start": 5.0,  "end": 8.0,  "text": "甚至反問你的問題是什麼", "emphasis": false, "highlight": "問題" },
+    { "id": 4, "start": 8.0,  "end": 11.5, "text": "這通常是因為缺乏", "emphasis": false, "highlight": "" },
+    { "id": 5, "start": 11.5, "end": 16.0, "text": "明確的問題意識", "emphasis": true,  "highlight": "" },
+    { "id": 6, "start": 16.0, "end": 20.0, "text": "就像抓住肉粽頭那般", "emphasis": true,  "highlight": "" },
+    { "id": 7, "start": 20.0, "end": 24.0, "text": "一次串聯所有問題", "emphasis": false, "highlight": "串聯" }
+  ]
+}

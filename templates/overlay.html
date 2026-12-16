@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<style>
+  @font-face {
+    font-family: "Noto Sans TC";
+    src: url("../assets/fonts/NotoSansTC-VF.ttf") format("truetype");
+    font-weight: 100 900;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: transparent;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  }
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    background: transparent;
+  }
+  #card-slot {
+    position: absolute;
+    left: 80px;
+    top: 108px;
+    width: 920px;
+    opacity: 0;
+  }
+  .concept-card {
+    width: 100%;
+    min-height: 256px;
+    background: rgba(247, 245, 241, 0.97);
+    border: 2px solid #E5E1D9;
+    border-top: 10px solid #B7591B;
+    border-radius: 20px;
+    padding: 26px 32px;
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    box-shadow: 0 12px 32px rgba(51, 37, 29, 0.26);
+  }
+  .concept-card.tone-rouge { border-top-color: #9F3E4B; }
+  .concept-card.tone-sprout { border-top-color: #4B8323; }
+  .card-icon {
+    flex: 0 0 156px;
+    height: 156px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-icon svg {
+    width: 152px;
+    height: 152px;
+  }
+  .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 18px;
+    border-radius: 999px;
+    background: #B7591B;
+    color: #FFFFFF;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .pill.tone-rouge { background: #FFEAEB; color: #923945; }
+  .pill.tone-sprout { background: #E8F5E1; color: #3B6919; }
+  .step-num {
+    font-size: 26px;
+    font-weight: 800;
+    color: #6B5F55;
+    letter-spacing: 0.06em;
+  }
+  .card-title {
+    color: #2B2420;
+    font-size: 50px;
+    font-weight: 900;
+    line-height: 1.22;
+  }
+  .card-sub {
+    color: #6B5F55;
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 18px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    border: 2.5px solid #E5E1D9;
+    color: #6B5F55;
+    font-size: 30px;
+    font-weight: 800;
+    opacity: 0.35;
+  }
+  .chip.active-brand { opacity: 1; background: #FFEBDF; border-color: #B7591B; color: #8E420B; }
+  .chip.active-ok    { opacity: 1; background: #E8F5E1; border-color: #4B8323; color: #3B6919; }
+  .chip.active-bad   { opacity: 1; background: #FFEAEB; border-color: #9F3E4B; color: #923945; }
+
+  #caption-wrap {
+    position: absolute;
+    left: 540px;
+    top: 1320px;
+    transform: translate(-50%, -50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+  }
+  #caption-box {
+    background: rgba(51, 37, 29, 0.86);
+    border-radius: 16px;
+    padding: 14px 26px;
+    box-shadow: 0 6px 20px rgba(51, 37, 29, 0.28);
+    white-space: nowrap;
+  }
+  #caption-text {
+    display: inline-block;
+    font-size: 62px;
+    font-weight: 900;
+    line-height: 1.18;
+    color: #FFFFFF;
+    transform: skewX(-6deg);
+    letter-spacing: 0.02em;
+  }
+  #caption-box.emphasis {
+    background: rgba(51, 37, 29, 0.92);
+    border: 2px solid rgba(249, 196, 66, 0.55);
+  }
+  #caption-box.emphasis #caption-text {
+    font-size: 68px;
+    color: #F9C442;
+  }
+  .kw { color: #F9C442; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="card-slot"></div>
+  <div id="caption-wrap">
+    <div id="caption-box"><span id="caption-text"></span></div>
+  </div>
+</div>
+
+<script>
+  let PLAN = { cards: [], beats: [], publish_mode: "private" };
+
+  const ICONS = {
+    question: `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><rect x="12" y="14" width="96" height="92" rx="18" fill="#FFEBDF" stroke="#B7591B" stroke-width="4"/><circle cx="60" cy="54" r="24" fill="#B7591B"/><text x="60" y="65" text-anchor="middle" fill="#FFFFFF" font-size="34" font-weight="900">?</text><rect x="28" y="88" width="64" height="8" rx="4" fill="#F9C442"/></svg>`,
+    bubble:   `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><rect x="8" y="14" width="62" height="42" rx="12" fill="#FFFFFF" stroke="#2B2420" stroke-width="3.5"/><line x1="20" y1="30" x2="58" y2="30" stroke="#6B5F55" stroke-width="4" stroke-linecap="round"/><rect x="46" y="60" width="66" height="46" rx="12" fill="#FFEAEB" stroke="#9F3E4B" stroke-width="3.5"/><text x="79" y="92" text-anchor="middle" fill="#923945" font-size="26" font-weight="900">? ? ?</text></svg>`,
+    layers:   `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="50" fill="#FFFFFF" stroke="#E5E1D9" stroke-width="4" stroke-dasharray="8 6"/><circle cx="60" cy="64" r="28" fill="#B7591B"/><text x="60" y="71" text-anchor="middle" fill="#F9C442" font-size="20" font-weight="900">核心</text></svg>`,
+    checklist:`<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><rect x="14" y="14" width="92" height="28" rx="8" fill="#E8F5E1" stroke="#4B8323" stroke-width="3"/><text x="60" y="34" text-anchor="middle" fill="#3B6919" font-size="16" font-weight="900">✓ 關鍵步驟</text><line x1="60" y1="44" x2="60" y2="68" stroke="#B7591B" stroke-width="4"/><polygon points="50,64 70,64 60,78" fill="#B7591B"/><rect x="14" y="82" width="92" height="28" rx="8" fill="#B7591B"/><text x="60" y="102" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="900">清晰結論</text></svg>`,
+    network:  `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><line x1="60" y1="30" x2="24" y2="88" stroke="#B7591B" stroke-width="4" stroke-linecap="round"/><line x1="60" y1="30" x2="60" y2="90" stroke="#B7591B" stroke-width="4" stroke-linecap="round"/><line x1="60" y1="30" x2="96" y2="88" stroke="#B7591B" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="24" r="15" fill="#B7591B"/><circle cx="60" cy="24" r="6" fill="#F7F5F1"/><polygon points="24,74 10,100 38,100" fill="#F9C442" stroke="#2B2420" stroke-width="3"/><polygon points="60,76 46,102 74,102" fill="#F9C442" stroke="#2B2420" stroke-width="3"/><polygon points="96,74 82,100 110,100" fill="#F9C442" stroke="#2B2420" stroke-width="3"/></svg>`,
+    alert:    `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><circle cx="28" cy="38" r="16" fill="#FFFFFF" stroke="#6B5F55" stroke-width="3.5"/><circle cx="92" cy="38" r="16" fill="#FFFFFF" stroke="#6B5F55" stroke-width="3.5"/><line x1="48" y1="38" x2="72" y2="38" stroke="#9F3E4B" stroke-width="4" stroke-dasharray="5 5"/><text x="60" y="46" text-anchor="middle" fill="#9F3E4B" font-size="24" font-weight="900">✗</text><rect x="16" y="72" width="88" height="32" rx="10" fill="#FFEAEB" stroke="#9F3E4B" stroke-width="3"/><text x="60" y="94" text-anchor="middle" fill="#923945" font-size="18" font-weight="900">常見誤區</text></svg>`,
+    spark:    `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><rect x="14" y="14" width="92" height="92" rx="18" fill="#FEF1D0" stroke="#B7591B" stroke-width="3.5"/><polygon points="60,26 68,50 92,58 68,66 60,90 52,66 28,58 52,50" fill="#B7591B"/></svg>`,
+    summary:  `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><rect x="14" y="14" width="92" height="92" rx="18" fill="#33251D"/><circle cx="60" cy="50" r="20" fill="#F9C442"/><text x="60" y="59" text-anchor="middle" fill="#2B2420" font-size="28" font-weight="900">!</text><text x="60" y="92" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="900">重點總結</text></svg>`,
+  };
+
+  function esc(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  window.setPlan = function(plan) {
+    PLAN = plan || PLAN;
+    const isPublic = PLAN.publish_mode === "public";
+    const cardSlot = document.getElementById("card-slot");
+    const capWrap = document.getElementById("caption-wrap");
+    if (isPublic) {
+      // Multi-platform safe zone (Reels / Shorts / TikTok)
+      cardSlot.style.top = "288px";
+      cardSlot.style.left = "110px";
+      cardSlot.style.width = "780px";
+      capWrap.style.left = "450px";
+      capWrap.style.top = "1160px";
+    } else {
+      // Private / non-publish comfortable large-card framing (away from head & face)
+      cardSlot.style.top = "108px";
+      cardSlot.style.left = "80px";
+      cardSlot.style.width = "920px";
+      capWrap.style.left = "540px";
+      capWrap.style.top = "1320px";
+    }
+  };
+
+  window.draw = function(t) {
+    // 1. Concept card
+    const cardSlot = document.getElementById("card-slot");
+    let activeCard = null;
+    for (const c of (PLAN.cards || [])) {
+      if (t >= c.start && t < c.end) { activeCard = c; break; }
+    }
+    if (!activeCard) {
+      cardSlot.style.opacity = "0";
+      cardSlot.innerHTML = "";
+    } else {
+      let op = 1.0, dy = 0;
+      if (activeCard.start > 0.01 && t - activeCard.start < 0.16) {
+        const p = (t - activeCard.start) / 0.16;
+        op = p; dy = (1 - p) * 14;
+      }
+      cardSlot.style.opacity = op.toFixed(3);
+      cardSlot.style.transform = `translateY(${dy.toFixed(1)}px)`;
+
+      const tone = activeCard.tone || "brand";
+      const iconSvg = ICONS[activeCard.icon] || ICONS.question;
+      let chipsHtml = "";
+      if (Array.isArray(activeCard.chips) && activeCard.chips.length > 0) {
+        chipsHtml = '<div class="chip-row">' + activeCard.chips.map(ch => {
+          const on = t >= (ch.at || activeCard.start);
+          const cls = on ? ("active-" + (ch.style || "brand")) : "";
+          return `<span class="chip ${cls}">${esc(ch.text)}</span>`;
+        }).join("") + "</div>";
+      }
+      const subHtml = activeCard.subtitle ? `<div class="card-sub">${esc(activeCard.subtitle)}</div>` : "";
+      cardSlot.innerHTML = `
+        <div class="concept-card tone-${esc(tone)}">
+          <div class="card-icon">${iconSvg}</div>
+          <div class="card-body">
+            <div class="card-header">
+              <span class="pill tone-${esc(tone)}">${esc(activeCard.tag || "重點")}</span>
+              <span class="step-num">${esc(activeCard.step_label || "")}</span>
+            </div>
+            <div class="card-title">${esc(activeCard.title || "")}</div>
+            ${chipsHtml}
+            ${subHtml}
+          </div>
+        </div>`;
+    }
+
+    // 2. Caption beat
+    const wrap = document.getElementById("caption-wrap");
+    const box = document.getElementById("caption-box");
+    const txt = document.getElementById("caption-text");
+    const beats = PLAN.beats || [];
+    let active = null;
+    for (const b of beats) {
+      if (t >= b.start && t < b.end) { active = b; break; }
+    }
+    if (!active && beats.length > 0 && t >= beats[beats.length - 1].end) {
+      active = beats[beats.length - 1];
+    }
+    if (!active) {
+      wrap.style.opacity = "0";
+      return;
+    }
+    wrap.style.opacity = "1";
+    if (active.emphasis) {
+      box.classList.add("emphasis");
+      txt.textContent = active.text;
+      const dt = t - active.start;
+      let sc = 1.0;
+      if (active.start > 0.01 && dt >= 0 && dt < 0.133) {
+        const p = dt / 0.133;
+        sc = 1.12 - 0.12 * (1 - Math.pow(1 - p, 2));
+      }
+      wrap.style.transform = `translate(-50%, -50%) scale(${sc.toFixed(4)})`;
+    } else {
+      box.classList.remove("emphasis");
+      wrap.style.transform = "translate(-50%, -50%) scale(1)";
+      if (active.highlight && active.text.includes(active.highlight)) {
+        const parts = active.text.split(active.highlight);
+        txt.innerHTML = esc(parts[0]) + '<span class="kw">' + esc(active.highlight) + '</span>' + esc(parts.slice(1).join(active.highlight));
+      } else {
+        txt.textContent = active.text;
+      }
+    }
+  };
+</script>
+</body>
+</html>

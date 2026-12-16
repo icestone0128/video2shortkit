@@ -1,0 +1,478 @@
+#!/usr/bin/env python3
+"""Main cross-platform renderer for video2shortkit.
+
+Supports:
+- 9:16 1080x1920 scaling with alternating near (1.0x) and closeup (1.24x) jump cuts
+- Dynamic concept cards + styled captions via Playwright (HTML/SVG) with automatic
+  pure-Python Pillow fallback for restricted Linux sandboxes (e.g. Meta Muse)
+- Pure-Python synthesized BGM (synth_score.py) with automatic speech ducking
+- Pure-Python synthesized SFX cues (sfx_synth.py) synced to card transitions
+- Two-pass loudnorm (-14 LUFS, TP <= -1.5 dBFS) + H.264 yuv420p + stereo AAC + aligned SRT
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import List, Tuple
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from ffmpeg_utils import get_ffmpeg, measure_lufs, probe_media
+from fetch_font import ensure_font
+
+FPS = 30
+W, H = 1080, 1920
+
+
+def run_cmd(cmd: list[str], capture: bool = False):
+    if capture:
+        return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True)
+    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+
+
+def write_srt(beats: list, out_srt: Path) -> None:
+    def fmt(sec: float) -> str:
+        ms = max(0, int(round(sec * 1000)))
+        h = ms // 3600000; ms %= 3600000
+        m = ms // 60000; ms %= 60000
+        s = ms // 1000; ms %= 1000
+        return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+    lines = []
+    for i, b in enumerate(beats, 1):
+        lines.append(f"{i}\n{fmt(b['start'])} --> {fmt(b['end'])}\n{b['text']}\n")
+    out_srt.parent.mkdir(parents=True, exist_ok=True)
+    out_srt.write_text("\n".join(lines), encoding="utf-8")
+
+
+def has_playwright_chromium() -> bool:
+    try:
+        from playwright.sync_api import sync_playwright  # type: ignore
+        with sync_playwright() as p:
+            b = p.chromium.launch()
+            b.close()
+        return True
+    except Exception:
+        return False
+
+
+def render_frame_pillow(t: float, plan: dict, font_path: Path) -> Image.Image:
+    """Pure-Python Pillow transparent overlay renderer (zero browser dependencies)."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    is_public = plan.get("publish_mode") == "public"
+
+    f_tag = ImageFont.truetype(str(font_path), 28)
+    f_title = ImageFont.truetype(str(font_path), 48)
+    f_sub = ImageFont.truetype(str(font_path), 30)
+    f_cap = ImageFont.truetype(str(font_path), 64)
+    f_cap_em = ImageFont.truetype(str(font_path), 70)
+
+    # 1. Active concept card (large mobile-readable sizing)
+    active_card = None
+    for c in plan.get("cards") or []:
+        if c["start"] <= t < c["end"]:
+            active_card = c
+            break
+    if active_card:
+        top_y = 288 if is_public else 108
+        left_x = 110 if is_public else 80
+        card_w = 780 if is_public else 920
+        card_h = 252
+        tone = active_card.get("tone", "brand")
+        accent_rgb = (159, 62, 75) if tone == "rouge" else ((75, 131, 35) if tone == "sprout" else (183, 89, 27))
+        # Card background + top accent bar
+        draw.rounded_rectangle([left_x, top_y, left_x + card_w, top_y + card_h], radius=20,
+                               fill=(247, 245, 241, 248), outline=(229, 225, 217, 255), width=2)
+        draw.rounded_rectangle([left_x, top_y, left_x + card_w, top_y + 12], radius=4, fill=accent_rgb + (255,))
+        # Tag pill
+        tag_txt = str(active_card.get("tag", "重點"))
+        tb = draw.textbbox((0, 0), tag_txt, font=f_tag)
+        pw = (tb[2] - tb[0]) + 34
+        draw.rounded_rectangle([left_x + 32, top_y + 28, left_x + 32 + pw, top_y + 70], radius=18, fill=accent_rgb + (255,))
+        draw.text((left_x + 49, top_y + 32), tag_txt, fill=(255, 255, 255, 255), font=f_tag)
+        # Step label
+        step_txt = str(active_card.get("step_label", ""))
+        if step_txt:
+            sb = draw.textbbox((0, 0), step_txt, font=f_tag)
+            draw.text((left_x + card_w - 32 - (sb[2] - sb[0]), top_y + 32), step_txt, fill=(107, 95, 85, 255), font=f_tag)
+        # Title & subtitle
+        draw.text((left_x + 32, top_y + 92), str(active_card.get("title", "")), fill=(43, 36, 32, 255), font=f_title)
+        sub_txt = str(active_card.get("subtitle", ""))
+        if sub_txt:
+            draw.text((left_x + 32, top_y + 168), sub_txt, fill=(107, 95, 85, 255), font=f_sub)
+
+    # 2. Active caption beat
+    beats = plan.get("beats") or []
+    active_beat = None
+    for b in beats:
+        if b["start"] <= t < b["end"]:
+            active_beat = b
+            break
+    if not active_beat and beats and t >= beats[-1]["end"]:
+        active_beat = beats[-1]
+
+    if active_beat:
+        txt = str(active_beat["text"])
+        em = bool(active_beat.get("emphasis"))
+        font = f_cap_em if em else f_cap
+        bb = draw.textbbox((0, 0), txt, font=font)
+        tw, th = bb[2] - bb[0], bb[3] - bb[1]
+        cx = 450 if is_public else 540
+        cy = 1160 if is_public else 1320
+        pad_x, pad_y = 28, 18
+        bx1, by1 = cx - tw // 2 - pad_x, cy - th // 2 - pad_y
+        bx2, by2 = cx + tw // 2 + pad_x, cy + th // 2 + pad_y
+        bg_rgba = (51, 37, 29, 235) if em else (51, 37, 29, 220)
+        outline = (249, 196, 66, 150) if em else None
+        draw.rounded_rectangle([bx1, by1, bx2, by2], radius=16, fill=bg_rgba, outline=outline, width=2 if em else 0)
+        txt_color = (249, 196, 66, 255) if em else (255, 255, 255, 255)
+        draw.text((cx - tw // 2, cy - th // 2 - bb[1] // 2), txt, fill=txt_color, font=font)
+
+    return img
+
+
+def build_base_video(input_mp4: Path, plan: dict, work_dir: Path) -> Tuple[Path, float]:
+    """Scale input to 1080x1920 with alternating near/closeup jump cuts and normalized voice."""
+    ffmpeg = get_ffmpeg()
+    info = probe_media(input_mp4)
+    dur = float(info["duration"])
+    src_w, src_h = int(info["width"]) or 720, int(info["height"]) or 1280
+
+    # Compute 9:16 base crop if source is landscape; otherwise keep full 9:16
+    if src_w > src_h:
+        crop_w = int(round(src_h * 9 / 16)) // 2 * 2
+        crop_x = (src_w - crop_w) // 2
+        base_filter = f"crop={crop_w}:{src_h}:{crop_x}:0"
+        eff_w, eff_h = crop_w, src_h
+    else:
+        base_filter = "null"
+        eff_w, eff_h = src_w, src_h
+
+    # 1.24x closeup crop centered horizontally, slightly upper vertically to keep eyes in upper third
+    zw = int(round(eff_w / 1.24)) // 2 * 2
+    zh = int(round(eff_h / 1.24)) // 2 * 2
+    zx = max(0, (eff_w - zw) // 2)
+    zy = max(0, int((eff_h - zh) * 0.22))
+
+    shots = plan.get("shots") or [{"start": 0.0, "end": dur + 0.1, "closeup": False}]
+    parts, v_labels = [], []
+    for i, sh in enumerate(shots):
+        s = float(sh["start"])
+        e = min(float(sh["end"]), dur)
+        if s >= dur - 0.02:
+            break
+        if sh.get("closeup"):
+            vf = (
+                f"[0:v]trim=start={s:.3f}:end={e:.3f},setpts=PTS-STARTPTS,"
+                f"{base_filter},crop={zw}:{zh}:{zx}:{zy},"
+                f"scale={W}:{H}:flags=lanczos,setsar=1,unsharp=5:5:0.35:5:5:0.0,fps={FPS}[v{i}]"
+            )
+        else:
+            vf = (
+                f"[0:v]trim=start={s:.3f}:end={e:.3f},setpts=PTS-STARTPTS,"
+                f"{base_filter},scale={W}:{H}:flags=lanczos,setsar=1,unsharp=5:5:0.3:5:5:0.0,fps={FPS}[v{i}]"
+            )
+        parts.append(vf)
+        v_labels.append(f"[v{i}]")
+    parts.append(f"{''.join(v_labels)}concat=n={len(v_labels)}:v=1:a=0[vout]")
+
+    base_mp4 = work_dir / "base_1080x1920.mp4"
+    run_cmd([
+        ffmpeg, "-y", "-i", str(input_mp4),
+        "-filter_complex", ";".join(parts),
+        "-map", "[vout]", "-map", "0:a:0",
+        "-c:v", "libx264", "-crf", "17", "-preset", "fast", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-ar", "48000",
+        "-shortest", str(base_mp4),
+    ])
+    return base_mp4, float(probe_media(base_mp4)["duration"])
+
+
+def build_audio_mix(base_mp4: Path, plan: dict, dur: float, work_dir: Path) -> Path:
+    """Synthesize pure-Python BGM & SFX (when enabled), duck BGM under voice, normalize to -14 LUFS."""
+    ffmpeg = get_ffmpeg()
+    voice_wav = work_dir / "voice_raw.wav"
+    run_cmd([ffmpeg, "-y", "-i", str(base_mp4), "-vn", "-ar", "48000", "-ac", "2", str(voice_wav)])
+    voice_lufs = measure_lufs(voice_wav)["lufs"]
+
+    current_mix = voice_wav
+
+    # 1. Optional pure-Python BGM (synth_score.py) with automatic speech ducking
+    bgm_cfg = plan.get("bgm") or {}
+    if bgm_cfg.get("enabled"):
+        mood = str(bgm_cfg.get("mood", "playful"))
+        bpm = int(bgm_cfg.get("bpm", 105))
+        bgm_raw = work_dir / "bgm_synth.wav"
+        print(f"[audio] Synthesizing pure-Python BGM ({mood}, {bpm} BPM)...")
+        run_cmd([
+            sys.executable, str(ROOT / "scripts/audio/synth_score.py"),
+            "--mood", mood, "--bpm", str(bpm), "--duration", f"{dur + 1.0:.2f}",
+            "--out", str(bgm_raw),
+        ])
+        bgm_lufs = measure_lufs(bgm_raw)["lufs"]
+        gain_db = (voice_lufs - 16.0) - bgm_lufs
+        fade_st = max(0.0, dur - 1.0)
+        bgm_ready = work_dir / "bgm_ready.wav"
+        run_cmd([
+            ffmpeg, "-y", "-i", str(bgm_raw), "-t", f"{dur:.3f}",
+            "-af", f"volume={gain_db:.2f}dB,bass=g=4:f=110,afade=t=out:st={fade_st:.3f}:d=1.0",
+            "-ar", "48000", "-ac", "2", str(bgm_ready),
+        ])
+        ducked_wav = work_dir / "voice_plus_bgm.wav"
+        # Sidechain ducking: music ducks ~6 dB whenever voice is present
+        run_cmd([
+            ffmpeg, "-y", "-i", str(voice_wav), "-i", str(bgm_ready),
+            "-filter_complex",
+            "[0:a]asplit=2[v_main][v_sc];"
+            "[1:a][v_sc]sidechaincompress=threshold=0.02:ratio=4:attack=30:release=350[bgm_d];"
+            "[v_main][bgm_d]amix=inputs=2:duration=first:normalize=0[aout]",
+            "-map", "[aout]", "-ar", "48000", "-ac", "2", str(ducked_wav),
+        ])
+        current_mix = ducked_wav
+
+    # 2. Optional pure-Python SFX (sfx_synth.py) synced to card transitions & chip reveals
+    sfx_cfg = plan.get("sfx") or {}
+    if sfx_cfg.get("enabled"):
+        target_lufs = float(sfx_cfg.get("target_lufs", -16.0))
+        cues = []
+        for idx, c in enumerate(plan.get("cards") or []):
+            t = float(c["start"])
+            if t > 0.2:
+                snd = "chime" if idx % 2 == 0 else "pop"
+                args = (
+                    {"freqs": [1046.5, 1318.51, 1567.98], "dur": 0.55, "tau": 0.22}
+                    if snd == "chime" else {"f0": 880, "f1": 1320}
+                )
+                cues.append({"t": round(max(0.05, t - 0.08), 3), "sound": snd, "gain": 0.9, "args": args})
+            for ch in c.get("chips") or []:
+                at = float(ch.get("at", 0))
+                if at > t + 0.5:
+                    cues.append({"t": round(at - 0.06, 3), "sound": "blip", "gain": 0.85,
+                                 "args": {"freq": 1318.51, "dur": 0.20}})
+        if cues:
+            cue_file = work_dir / "sfx_cues.json"
+            cue_file.write_text(
+                json.dumps({"duration": round(dur, 3), "sample_rate": 48000, "target_lufs": target_lufs, "cues": cues},
+                           ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            sfx_wav = work_dir / "sfx.wav"
+            print(f"[audio] Synthesizing {len(cues)} pure-Python SFX cues ({target_lufs} LUFS)...")
+            run_cmd([sys.executable, str(ROOT / "scripts/audio/sfx_synth.py"), "cues", str(cue_file), "--out", str(sfx_wav)])
+            mixed_sfx = work_dir / "mix_with_sfx.wav"
+            run_cmd([
+                ffmpeg, "-y", "-i", str(current_mix), "-i", str(sfx_wav),
+                "-filter_complex", "[0:a][1:a]amix=inputs=2:duration=first:normalize=0[aout]",
+                "-map", "[aout]", "-ar", "48000", "-ac", "2", str(mixed_sfx),
+            ])
+            current_mix = mixed_sfx
+
+    # 3. Two-pass loudnorm to -14 LUFS, TP=-2
+    r = run_cmd([ffmpeg, "-y", "-i", str(current_mix), "-af", "loudnorm=I=-14:TP=-2:LRA=11:print_format=json", "-f", "null", "-"], capture=True)
+    m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", r.stderr, re.S)
+    master_wav = work_dir / "master_audio.wav"
+    if m:
+        st = json.loads(m.group(0))
+        af = (
+            f"loudnorm=I=-14:TP=-2:LRA=11:linear=true"
+            f":measured_I={st['input_i']}:measured_TP={st['input_tp']}"
+            f":measured_LRA={st['input_lra']}:measured_thresh={st['input_thresh']}"
+            f":offset={st['target_offset']}"
+        )
+        run_cmd([ffmpeg, "-y", "-i", str(current_mix), "-af", af, "-ar", "48000", "-ac", "2", str(master_wav)])
+    else:
+        shutil.copy2(current_mix, master_wav)
+    return master_wav
+
+
+def render_preview_sheet(base_mp4: Path, plan: dict, dur: float, out_png: Path, renderer: str, font_path: Path) -> None:
+    ffmpeg = get_ffmpeg()
+    times = [0.0, dur * 0.28, dur * 0.60, max(0.0, dur - 0.5)]
+    tiles = []
+    with tempfile.TemporaryDirectory() as td:
+        tdir = Path(td)
+        pw_ctx = None
+        browser = page = None
+        if renderer == "playwright":
+            from playwright.sync_api import sync_playwright  # type: ignore
+            pw_ctx = sync_playwright().start()
+            browser = pw_ctx.chromium.launch()
+            page = browser.new_page(viewport={"width": W, "height": H})
+            page.goto((ROOT / "templates/overlay.html").as_uri())
+            page.evaluate("() => document.fonts.ready")
+            page.evaluate("(p) => window.setPlan(p)", plan)
+        try:
+            for i, t in enumerate(times, 1):
+                bg_p = tdir / f"bg_{i}.png"
+                run_cmd([ffmpeg, "-y", "-ss", f"{t:.2f}", "-i", str(base_mp4), "-frames:v", "1", str(bg_p)])
+                bg = Image.open(bg_p).convert("RGBA")
+                if renderer == "playwright" and page is not None:
+                    ov_p = tdir / f"ov_{i}.png"
+                    page.evaluate("(t) => window.draw(t)", t)
+                    page.screenshot(path=str(ov_p), omit_background=True)
+                    ov = Image.open(ov_p).convert("RGBA")
+                else:
+                    ov = render_frame_pillow(t, plan, font_path)
+                comp = Image.alpha_composite(bg, ov).convert("RGB").resize((324, 576), Image.Resampling.LANCZOS)
+                tiles.append((f"#{i} ({t:.1f}s)", comp))
+        finally:
+            if browser:
+                browser.close()
+            if pw_ctx:
+                pw_ctx.stop()
+
+    pad, hdr = 14, 38
+    sheet = Image.new("RGB", (pad + len(tiles) * (324 + pad), pad + hdr + 576 + pad), (247, 245, 241))
+    d = ImageDraw.Draw(sheet)
+    f = ImageFont.truetype(str(font_path), 22)
+    for idx, (label, tile) in enumerate(tiles):
+        x = pad + idx * (324 + pad)
+        d.text((x + 6, pad + 6), label, fill=(43, 36, 32), font=f)
+        sheet.paste(tile, (x, pad + hdr))
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_png)
+    print(f"[preview] Saved 4-frame preview sheet -> {out_png}")
+
+
+def render_overlay_sequence(total_frames: int, plan: dict, work_dir: Path, renderer: str, font_path: Path) -> Path:
+    ov_dir = work_dir / "ov_frames"
+    cache_dir = work_dir / "ov_cache"
+    for d in (ov_dir, cache_dir):
+        if d.exists():
+            shutil.rmtree(d)
+        d.mkdir(parents=True, exist_ok=True)
+
+    unique = 0
+    if renderer == "playwright":
+        from playwright.sync_api import sync_playwright  # type: ignore
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={"width": W, "height": H})
+            page.goto((ROOT / "templates/overlay.html").as_uri())
+            page.evaluate("() => document.fonts.ready")
+            page.evaluate("(pl) => window.setPlan(pl)", plan)
+            sig_js = """(t) => {
+                window.draw(t);
+                const cs = document.getElementById('card-slot');
+                const cw = document.getElementById('caption-wrap');
+                const cb = document.getElementById('caption-box');
+                const ct = document.getElementById('caption-text');
+                return cs.style.opacity+'|'+cs.style.transform+'|'+cs.innerHTML+'||'+cw.style.opacity+'|'+cw.style.transform+'|'+cb.className+'|'+ct.innerHTML;
+            }"""
+            cache = {}
+            for f in range(total_frames):
+                sig = page.evaluate(sig_js, f / FPS)
+                key = hashlib.md5(sig.encode("utf-8")).hexdigest()
+                png = cache.get(key)
+                if png is None:
+                    png = cache_dir / f"{key}.png"
+                    page.screenshot(path=str(png), omit_background=True)
+                    cache[key] = png
+                    unique += 1
+                os.link(png, ov_dir / f"frame_{f:05d}.png")
+            browser.close()
+    else:
+        # Pure-Python Pillow deduplicated renderer
+        cache = {}
+        for f in range(total_frames):
+            t = f / FPS
+            # Compute deterministic state key for deduplication
+            card_id = next((c["id"] for c in (plan.get("cards") or []) if c["start"] <= t < c["end"]), None)
+            beat_id = next((b["id"] for b in (plan.get("beats") or []) if b["start"] <= t < b["end"]), None)
+            key = f"c{card_id}_b{beat_id}"
+            png = cache.get(key)
+            if png is None:
+                png = cache_dir / f"{key}.png"
+                render_frame_pillow(t, plan, font_path).save(png)
+                cache[key] = png
+                unique += 1
+            os.link(png, ov_dir / f"frame_{f:05d}.png")
+
+    print(f"[overlay] Renderer={renderer}: rendered {unique} unique PNGs -> {total_frames} frames")
+    return ov_dir
+
+
+def render_short(
+    input_mp4: Path,
+    plan_json: Path,
+    out_mp4: Path,
+    renderer: str = "auto",
+    preview_only: bool = False,
+    preview_out: Path | None = None,
+) -> None:
+    font_path = ensure_font(ROOT / "assets/fonts")
+    plan = json.loads(plan_json.read_text(encoding="utf-8"))
+
+    chosen = renderer
+    if chosen == "auto":
+        chosen = "playwright" if has_playwright_chromium() else "pillow"
+    print(f"[render] Using overlay renderer: {chosen}")
+
+    with tempfile.TemporaryDirectory(prefix="v2s_") as td:
+        work_dir = Path(td)
+        base_mp4, dur = build_base_video(input_mp4, plan, work_dir)
+        if preview_only:
+            out_png = preview_out or out_mp4.with_suffix(".preview.png")
+            render_preview_sheet(base_mp4, plan, dur, out_png, chosen, font_path)
+            return
+
+        total_frames = max(1, int(round(dur * FPS)))
+        ov_dir = render_overlay_sequence(total_frames, plan, work_dir, chosen, font_path)
+        master_wav = build_audio_mix(base_mp4, plan, dur, work_dir)
+
+        ffmpeg = get_ffmpeg()
+        out_mp4.parent.mkdir(parents=True, exist_ok=True)
+        run_cmd([
+            ffmpeg, "-y",
+            "-i", str(base_mp4),
+            "-framerate", str(FPS), "-i", str(ov_dir / "frame_%05d.png"),
+            "-i", str(master_wav),
+            "-filter_complex", "[0:v][1:v]overlay=0:0:format=auto:shortest=1[outv]",
+            "-map", "[outv]", "-map", "2:a:0",
+            "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
+            "-movflags", "+faststart",
+            "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+            str(out_mp4),
+        ])
+
+    out_srt = out_mp4.with_suffix(".srt")
+    write_srt(plan.get("beats") or [], out_srt)
+    stats = measure_lufs(out_mp4)
+    print(f"[done] MP4: {out_mp4} ({dur:.2f}s, {stats['lufs']:.1f} LUFS, TP {stats['true_peak']:.1f} dBFS)")
+    print(f"[done] SRT: {out_srt}")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Render 9:16 styled mobile short MP4 + SRT.")
+    ap.add_argument("input", help="Trimmed input video file")
+    ap.add_argument("--plan", required=True, help="Storyboard plan JSON")
+    ap.add_argument("--out", required=True, help="Output MP4 path")
+    ap.add_argument("--renderer", choices=["auto", "playwright", "pillow"], default="auto")
+    ap.add_argument("--preview", action="store_true", help="Render only a 4-frame preview PNG sheet")
+    ap.add_argument("--preview-out", default=None, help="Output path for preview PNG")
+    args = ap.parse_args()
+
+    render_short(
+        Path(args.input),
+        Path(args.plan),
+        Path(args.out),
+        renderer=args.renderer,
+        preview_only=args.preview,
+        preview_out=Path(args.preview_out) if args.preview_out else None,
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

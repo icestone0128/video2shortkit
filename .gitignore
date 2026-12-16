@@ -1,0 +1,350 @@
+# Baseline .gitignore for a new three-agent project.
+# Each comment sits on its own line: Git treats text after a rule as part of the rule.
+
+# --- Secrets: these must never reach Git history ---
+# Order matters in this section: Git lets the last matching rule win. The name rules for
+# secrets and credentials come first, and the rules for keys, environment files and
+# Terraform state come after them, so an example name never lets a real key through
+# (secrets.example.key and secrets.example.env stay ignored).
+#
+# A file named secrets or credentials with no extension (the AWS CLI login file is one),
+# and the dotfile .secrets. The "!name/" lines keep folders with that name visible,
+# because a nested folder such as src/secrets/ is usually a source module; only the
+# secrets/ and credentials/ folders at the project root are ignored as a whole. A nested
+# data folder (config/secrets/) needs its own line.
+.secrets
+[Ss]ecrets
+![Ss]ecrets/
+[Cc]redentials
+![Cc]redentials/
+/[Ss]ecrets/
+/[Cc]redentials/
+# Anything named secrets.* or credentials.* is ignored, whatever its format, so a new
+# data format is covered without a new line. Source files with the same name are let
+# back in below; add a pair of lines for a language that is missing. Notes such as
+# secrets.md stay ignored: a file with that name is usually a list of passwords.
+# A source file let back in (secrets.sh, credentials.py) has no ignore rule protecting
+# it any more: the commit secret scan is the only check left for what it contains.
+#
+# Three kinds of file are ignored here although projects often commit them. Add the
+# exception yourself, at the end of this file, when the file holds no plain secret:
+#   a Helm chart template        !templates/secrets.yaml
+#   a sops-encrypted file        !secrets.sops.yaml
+#   documentation                !docs/secrets.md
+#
+# Upper and lower case: the rules cover a capital first letter (Secrets.json,
+# Credentials.yml). On a case-sensitive file system (Linux, CI) any other spelling,
+# such as SECRETS.json, is not ignored; macOS and Windows usually ignore case.
+#
+# Out of scope: names that merely contain the word, such as secret.json (singular),
+# mysecrets.txt or my-credentials.json, are not ignored. Add a line for each one.
+[Ss]ecrets.*
+[Cc]redentials.*
+# The same names followed by - or _ (secrets-prod.json, credentials_backup.yml). Here
+# only data formats are listed, because source files with such names are common
+# (secrets_manager.py, credentials-provider.ts) and must never be ignored unnoticed.
+[Ss]ecrets[-_]*.json
+[Ss]ecrets[-_]*.yaml
+[Ss]ecrets[-_]*.yml
+[Ss]ecrets[-_]*.toml
+[Ss]ecrets[-_]*.ini
+[Ss]ecrets[-_]*.cfg
+[Ss]ecrets[-_]*.conf
+[Ss]ecrets[-_]*.properties
+[Ss]ecrets[-_]*.xml
+[Ss]ecrets[-_]*.csv
+[Ss]ecrets[-_]*.txt
+[Ss]ecrets[-_]*.bak
+[Ss]ecrets[-_]*.plist
+[Cc]redentials[-_]*.json
+[Cc]redentials[-_]*.yaml
+[Cc]redentials[-_]*.yml
+[Cc]redentials[-_]*.toml
+[Cc]redentials[-_]*.ini
+[Cc]redentials[-_]*.cfg
+[Cc]redentials[-_]*.conf
+[Cc]redentials[-_]*.properties
+[Cc]redentials[-_]*.xml
+[Cc]redentials[-_]*.csv
+[Cc]redentials[-_]*.txt
+[Cc]redentials[-_]*.bak
+[Cc]redentials[-_]*.plist
+# Source files stay tracked
+![Ss]ecrets.py
+![Ss]ecrets.*.py
+![Ss]ecrets.ts
+![Ss]ecrets.*.ts
+![Ss]ecrets.tsx
+![Ss]ecrets.*.tsx
+![Ss]ecrets.js
+![Ss]ecrets.*.js
+![Ss]ecrets.jsx
+![Ss]ecrets.*.jsx
+![Ss]ecrets.mjs
+![Ss]ecrets.*.mjs
+![Ss]ecrets.cjs
+![Ss]ecrets.*.cjs
+![Ss]ecrets.mts
+![Ss]ecrets.*.mts
+![Ss]ecrets.cts
+![Ss]ecrets.*.cts
+![Ss]ecrets.go
+![Ss]ecrets.*.go
+![Ss]ecrets.rs
+![Ss]ecrets.*.rs
+![Ss]ecrets.rb
+![Ss]ecrets.*.rb
+![Ss]ecrets.java
+![Ss]ecrets.*.java
+![Ss]ecrets.kt
+![Ss]ecrets.*.kt
+![Ss]ecrets.swift
+![Ss]ecrets.*.swift
+![Ss]ecrets.php
+![Ss]ecrets.*.php
+![Ss]ecrets.cs
+![Ss]ecrets.*.cs
+![Ss]ecrets.sh
+![Ss]ecrets.*.sh
+![Ss]ecrets.tf
+![Ss]ecrets.*.tf
+![Ss]ecrets.c
+![Ss]ecrets.*.c
+![Ss]ecrets.h
+![Ss]ecrets.*.h
+![Ss]ecrets.cc
+![Ss]ecrets.*.cc
+![Ss]ecrets.cpp
+![Ss]ecrets.*.cpp
+![Ss]ecrets.hpp
+![Ss]ecrets.*.hpp
+![Ss]ecrets.vue
+![Ss]ecrets.*.vue
+![Ss]ecrets.svelte
+![Ss]ecrets.*.svelte
+![Ss]ecrets.sql
+![Ss]ecrets.*.sql
+![Ss]ecrets.dart
+![Ss]ecrets.*.dart
+![Ss]ecrets.html
+![Ss]ecrets.*.html
+![Ss]ecrets.css
+![Ss]ecrets.*.css
+![Ss]ecrets.scss
+![Ss]ecrets.*.scss
+![Ss]ecrets.schema.json
+![Cc]redentials.py
+![Cc]redentials.*.py
+![Cc]redentials.ts
+![Cc]redentials.*.ts
+![Cc]redentials.tsx
+![Cc]redentials.*.tsx
+![Cc]redentials.js
+![Cc]redentials.*.js
+![Cc]redentials.jsx
+![Cc]redentials.*.jsx
+![Cc]redentials.mjs
+![Cc]redentials.*.mjs
+![Cc]redentials.cjs
+![Cc]redentials.*.cjs
+![Cc]redentials.mts
+![Cc]redentials.*.mts
+![Cc]redentials.cts
+![Cc]redentials.*.cts
+![Cc]redentials.go
+![Cc]redentials.*.go
+![Cc]redentials.rs
+![Cc]redentials.*.rs
+![Cc]redentials.rb
+![Cc]redentials.*.rb
+![Cc]redentials.java
+![Cc]redentials.*.java
+![Cc]redentials.kt
+![Cc]redentials.*.kt
+![Cc]redentials.swift
+![Cc]redentials.*.swift
+![Cc]redentials.php
+![Cc]redentials.*.php
+![Cc]redentials.cs
+![Cc]redentials.*.cs
+![Cc]redentials.sh
+![Cc]redentials.*.sh
+![Cc]redentials.tf
+![Cc]redentials.*.tf
+![Cc]redentials.c
+![Cc]redentials.*.c
+![Cc]redentials.h
+![Cc]redentials.*.h
+![Cc]redentials.cc
+![Cc]redentials.*.cc
+![Cc]redentials.cpp
+![Cc]redentials.*.cpp
+![Cc]redentials.hpp
+![Cc]redentials.*.hpp
+![Cc]redentials.vue
+![Cc]redentials.*.vue
+![Cc]redentials.svelte
+![Cc]redentials.*.svelte
+![Cc]redentials.sql
+![Cc]redentials.*.sql
+![Cc]redentials.dart
+![Cc]redentials.*.dart
+![Cc]redentials.html
+![Cc]redentials.*.html
+![Cc]redentials.css
+![Cc]redentials.*.css
+![Cc]redentials.scss
+![Cc]redentials.*.scss
+![Cc]redentials.schema.json
+# Example files hold placeholder values only and may be committed, like .env.example
+![Ss]ecrets.example
+![Ss]ecrets.example.*
+![Ss]ecrets.*.example
+![Ss]ecrets[-_]example.*
+![Ss]ecrets.sample
+![Ss]ecrets.sample.*
+![Ss]ecrets.*.sample
+![Ss]ecrets[-_]sample.*
+![Ss]ecrets.template
+![Ss]ecrets.template.*
+![Ss]ecrets.*.template
+![Ss]ecrets[-_]template.*
+![Cc]redentials.example
+![Cc]redentials.example.*
+![Cc]redentials.*.example
+![Cc]redentials[-_]example.*
+![Cc]redentials.sample
+![Cc]redentials.sample.*
+![Cc]redentials.*.sample
+![Cc]redentials[-_]sample.*
+![Cc]redentials.template
+![Cc]redentials.template.*
+![Cc]redentials.*.template
+![Cc]redentials[-_]template.*
+# A folder with such a name is ignored as a whole, example folders included
+[Ss]ecrets.*/
+[Cc]redentials.*/
+# Environment files with keys and passwords, in every variant
+.env
+.env.*
+# Example files list the variable names only and may be committed
+!.env.example
+!.env.sample
+!.env.template
+# direnv and other env-file names
+.envrc
+*.env
+# Private keys and certificates
+*.pem
+# Keynote decks end in .key too; to keep one, add a line such as !slides/*.key
+*.key
+# Cloud service-account and Firebase Admin SDK key files
+service-account*.json
+*service_account*.json
+*service-account*.json
+serviceAccountKey*.json
+*adminsdk*.json
+# Other cloud credential JSON files need their own line
+# SSH private keys and certificate bundles
+id_rsa*
+id_ed25519*
+id_ecdsa*
+id_dsa*
+# Public keys are safe to share
+!id_rsa.pub
+!id_ed25519.pub
+!id_ecdsa.pub
+!id_dsa.pub
+!*_sk.pub
+*.p12
+*.pfx
+*.ppk
+# OAuth client and token files, Java keystores, saved Git and FTP logins
+client_secret*.json
+token.json
+*.jks
+*.keystore
+.netrc
+_netrc
+.pgpass
+.git-credentials
+# Package registry logins: npm and PyPI keep upload tokens in these files
+# A project .npmrc that only sets a registry URL can be kept with a line such as !/.npmrc
+# Yarn's .yarnrc.yml can hold a token as well (npmAuthToken) but is usually committed, so
+# it is not ignored here: keep the token in an environment variable, not in that file.
+.npmrc
+.pypirc
+# Terraform state stores every resource attribute in plain text, passwords included,
+# and variable files usually carry the real values
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+# Local Cloudflare Worker secrets
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# --- Agent and editor state that belongs to one machine ---
+.codex/
+.claude/settings.local.json
+.claude/worktrees/
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# --- Operating system clutter ---
+.DS_Store
+Thumbs.db
+desktop.ini
+# Office lock files (~$report.docx) carry the editor's user name
+~$*
+
+# --- Regenerable output ---
+.firebase/
+.netlify/
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+.wrangler/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.log
+logs/
+*.tmp
+
+# --- Browser automation screenshots and traces ---
+playwright-report/
+test-results/
+.playwright-mcp/
+.playwright-cli/
+
+# --- Generated audio (voice clones and TTS takes are personal voice data) ---
+# New projects only: an existing .gitignore does not gain this block unless the user asks.
+# To publish one audio file on purpose, add a line such as !public/intro.mp3
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.aac
+*.ogg
+*.opus
+*.aif
+*.aiff
+
+# video2shortkit local runtime, downloaded fonts/models, and user work outputs
+.venv/
+work/*
+!work/.gitkeep
+output/*
+!output/.gitkeep
+assets/fonts/*.ttf
+assets/fonts/*.otf
+assets/fonts/*.woff2

@@ -1,0 +1,40 @@
+# AGENTS.md — video2shortkit
+
+本 repo 是一個**完全離線、零 API Key、跨平台（Meta Muse Linux 沙盒 / macOS / Windows）**的影片轉手機短片工具包。任何 AI Agent（Muse、Claude、Codex、AntiGravity）讀取本檔後，請嚴格遵守以下流程與互動關卡。
+
+## 核心原則
+
+- **零外部 API / 零私有資料庫**：轉錄一律用本機 `faster-whisper`；配樂與音效一律用本 repo 內嵌的純 Python 合成器（`scripts/audio/synth_score.py`、`scripts/audio/sfx_synth.py`）；FFmpeg 優先用系統版，無系統版時自動使用 `imageio-ffmpeg` 內建靜態版（免 sudo）。
+- **字卡必須夠大、手機清晰可讀**：`templates/overlay.html` 與 Pillow 退路皆採放大字卡設計（主標題 48–50px、膠囊與副標 28–32px、SVG 圖示 152px），不得縮小成難以閱讀的小字。
+- **渲染器自動降級**：預設 `--renderer auto`，環境有 Playwright Chromium 時使用 HTML/SVG 高質感模式；在無法安裝瀏覽器系統庫的沙盒（如部分雲端 Linux 容器）自動切換純 Python Pillow 渲染，確保 100% 可出片。
+
+## 標準執行流程（含必問互動關卡）
+
+1. **環境確認與自動安裝**：
+   - 先跑 `python3 setup.py --check`。若缺套件或字型，執行 `python3 setup.py`（在 Muse 或無 venv 需求環境可加 `--use-current-python`）。
+2. **去停頓與離線轉錄**：
+   - 執行 `scripts/smart_cut.py <原片> --out work/<任務名>/cut.mp4` 去除空白停頓。
+   - 執行 `scripts/transcribe.py work/<任務名>/cut.mp4 --out-json work/<任務名>/transcript.json --out-srt work/<任務名>/transcript_raw.srt --model small`。
+3. **設計分鏡與高密度概念圖解小卡（參考 `examples/demo_plan.json`）**：
+   - 讀完 `transcript.json`，替使用者設計 5–8 張連續動態概念圖解小卡（`cards`）與短拍字幕（每拍建議 5–8 字，重點句標 `emphasis: true`），校正明顯聽寫錯字，存為 `work/<任務名>/storyboard_plan.json`。
+4. **互動關卡（動手算圖前，必須先停下來問使用者這 4 件事）**：
+   - **分鏡與概念小卡是否可行**：列出預計片長、切角與每張小卡的標題與時間段，確認是否要調整。
+   - **是否需要背景音樂**：若需要，請使用者選情緒（`playful` 輕快撥弦 / `warm` 溫暖 / `bright` 明亮 / `calm` 平靜）。
+   - **是否需要音效**：若需要，確認音量（預設 `-16 LUFS` 清晰叮聲，或 `-20 LUFS` 柔和）。
+   - **是否公開發布**：公開發佈（`publish_mode: "public"`）套用社群平台安全區；不發佈（`publish_mode: "private"`）採較低字幕（`y=1320`）與較高卡片（`top=108`），完全避開臉與頭頂。
+5. **預覽確認關卡**：
+   - 執行 `scripts/render_short.py work/<任務名>/cut.mp4 --plan work/<任務名>/storyboard_plan.json --out output/<任務名>.mp4 --preview --preview-out work/<任務名>/preview_sheet.png`。
+   - 讓使用者看過 4 格預覽圖（確認字卡大小、不擋臉不擋頭）並確認後，才算整支成片。
+6. **正式算圖與交付**：
+   - 執行 `scripts/render_short.py work/<任務名>/cut.mp4 --plan work/<任務名>/storyboard_plan.json --out output/<任務名>.mp4`。
+   - 確認輸出 `output/<任務名>.mp4`（1080×1920 H.264 `yuv420p`、AAC 雙聲道、約 -14 LUFS）與同步字幕 `output/<任務名>.srt` 皆存在且無報錯後交付。
+
+## 專案目錄說明
+
+- `setup.py`：跨平台一鍵安裝與環境檢查
+- `run.py`：免 AI 人類互動式 CLI 主入口
+- `scripts/`：轉錄、去停頓、分鏡草稿、渲染引擎與純 Python 音樂／音效合成器（`scripts/audio/`）
+- `templates/`：HTML/SVG 動態疊層模板與預設主題色票
+- `examples/`：完整分鏡與概念圖解 JSON 範例
+- `work/`：工作暫存（不進 Git）
+- `output/`：最終成品 MP4 與 SRT（不進 Git）

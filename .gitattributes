@@ -1,0 +1,36 @@
+# Baseline .gitattributes for a new three-agent project.
+# Text files are stored with LF in Git and checked out with LF on every machine, so a file
+# saved on Windows (CRLF) and on macOS (LF) no longer shows up as a whole-file change.
+* text=auto eol=lf
+# Windows batch and PowerShell scripts keep CRLF: cmd.exe can mis-handle labels and goto in LF files.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files: never convert line endings and never try a text diff or merge.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.heic binary
+*.psd binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.key binary
+*.mp4 binary
+*.mov binary
+*.webm binary
+*.mp3 binary
+*.wav binary
+*.m4a binary
+*.zip binary
+*.gz binary
+*.7z binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary

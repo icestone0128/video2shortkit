@@ -1,0 +1,21 @@
+{
+  "paper": "#F7F5F1",
+  "snow": "#FFFFFF",
+  "sand": "#E5E1D9",
+  "ink": "#2B2420",
+  "tea": "#6B5F55",
+  "roast": "#33251D",
+  "roast_rgba": "rgba(51, 37, 29, 0.86)",
+  "roast_emphasis_rgba": "rgba(51, 37, 29, 0.92)",
+  "brand": "#B7591B",
+  "brand_deep": "#8E420B",
+  "brand_mist": "#FFEBDF",
+  "accent": "#F9C442",
+  "accent_mist": "#FEF1D0",
+  "sprout": "#4B8323",
+  "sprout_deep": "#3B6919",
+  "sprout_mist": "#E8F5E1",
+  "rouge": "#9F3E4B",
+  "rouge_deep": "#923945",
+  "rouge_mist": "#FFEAEB"
+}
