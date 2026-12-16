@@ -233,9 +233,6 @@
     return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
   }
 
-  // PiP window geometry (matches render_short.py FFmpeg PiP overlay)
-  const PIP = { x: 764, y: 1510, w: 264, h: 330, r: 28 };
-
   function renderCutawaySvg(cut, dt, dur, tGlobal) {
     const dark = cut.theme === "roast";
     const bg = dark ? "#33251D" : "#F7F5F1";
@@ -256,20 +253,12 @@
     const progW = clamp01(tGlobal / totalDur) * 1080;
     const dashShift = -(dt * 68);
     const pulse = 0.5 + 0.5 * Math.sin(dt * 5.2);
-    const showPip = cut.pip !== false;
 
     // Animated sound-wave bars in top-right badge
     const waveBars = [0, 1, 2, 3].map(i => {
       const h = 10 + 18 * Math.abs(Math.sin(dt * 7.5 + i * 1.1));
       return `<rect x="${936 + i * 11}" y="${(239 - h / 2).toFixed(1)}" width="6" height="${h.toFixed(1)}" rx="3" fill="${dark ? "#F9C442" : "#B7591B"}"/>`;
     }).join("");
-
-    // Decorative background dot-grid + animated floating orbs + PiP transparent mask hole
-    const maskDef = showPip ? `
-      <mask id="pip-cutout-mask">
-        <rect width="1080" height="1920" fill="white"/>
-        <rect x="${PIP.x}" y="${PIP.y}" width="${PIP.w}" height="${PIP.h}" rx="${PIP.r}" fill="black"/>
-      </mask>` : "";
 
     let bodySvg = "";
     if (anim === "compare") {
@@ -394,24 +383,14 @@
       });
     }
 
-    // PiP glowing rounded frame + small live badge
-    const pipFrameSvg = showPip ? `
-      <g>
-        <rect x="${PIP.x - 4}" y="${PIP.y - 4}" width="${PIP.w + 8}" height="${PIP.h + 8}" rx="${PIP.r + 3}" fill="none" stroke="#B7591B" stroke-width="8"/>
-        <rect x="${PIP.x}" y="${PIP.y}" width="${PIP.w}" height="${PIP.h}" rx="${PIP.r}" fill="none" stroke="#F9C442" stroke-width="3"/>
-        <rect x="${PIP.x + 14}" y="${PIP.y + 14}" width="88" height="34" rx="17" fill="rgba(51,37,29,0.82)"/>
-        <circle cx="${PIP.x + 32}" cy="${PIP.y + 31}" r="6" fill="#F9C442" opacity="${(0.55 + 0.45 * pulse).toFixed(2)}"/>
-        <text x="${PIP.x + 46}" y="${PIP.y + 39}" fill="#FFFFFF" font-size="20" font-weight="800">講解</text>
-      </g>` : "";
-
+    // Borderless person cutout is composited on top by render_short.py (Style A/B PiP, no artificial box frame)
     return `<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <pattern id="bg-dots" width="44" height="44" patternUnits="userSpaceOnUse">
           <circle cx="22" cy="22" r="2.2" fill="${dotColor}"/>
         </pattern>
-        ${maskDef}
       </defs>
-      <g ${showPip ? 'mask="url(#pip-cutout-mask)"' : ""}>
+      <g>
         <rect width="1080" height="1920" fill="${bg}"/>
         <rect width="1080" height="1920" fill="url(#bg-dots)"/>
         <circle cx="${(150 + Math.sin(dt * 1.4) * 28).toFixed(1)}" cy="210" r="280" fill="#B7591B" opacity="0.07"/>
@@ -429,7 +408,6 @@
         </g>
         ${bodySvg}
       </g>
-      ${pipFrameSvg}
     </svg>`;
   }
 
@@ -469,37 +447,40 @@
       }
     }
 
-    // B. Frame-0 Big Cover Title (thumbnail-ready at t=0, no entrance animation!)
+    // B. Frame-0 Big Cover Title (auto-fit inside 952px box, thumbnail-ready at t=0)
     const cov = PLAN.cover_title;
     if (cov && cov.text && t >= 0 && t < (cov.duration || 0.45)) {
-      const subHtml = cov.sub ? `<rect x="240" y="612" width="600" height="58" rx="29" fill="#B7591B"/><text x="540" y="652" text-anchor="middle" fill="#FFFFFF" font-size="34" font-weight="900">${esc(cov.sub)}</text>` : "";
+      const covFs = Math.min(82, Math.floor(820 / Math.max(1, String(cov.text).length)));
+      const subHtml = cov.sub ? `<rect x="240" y="596" width="600" height="56" rx="28" fill="#B7591B"/><text x="540" y="635" text-anchor="middle" fill="#FFFFFF" font-size="32" font-weight="900">${esc(cov.sub)}</text>` : "";
       parts += `
         <g>
-          <rect x="64" y="424" width="952" height="176" rx="28" fill="rgba(51,37,29,0.88)" stroke="#F9C442" stroke-width="5"/>
-          <text x="540" y="540" text-anchor="middle" fill="#F9C442" font-size="112" font-weight="900" stroke="#2B2420" stroke-width="6" paint-order="stroke">${esc(cov.text)}</text>
+          <rect x="64" y="418" width="952" height="164" rx="28" fill="rgba(51,37,29,0.90)" stroke="#F9C442" stroke-width="5"/>
+          <text x="540" y="${418 + 82 + Math.round(covFs * 0.36)}" text-anchor="middle" fill="#F9C442" font-size="${covFs}" font-weight="900" stroke="#2B2420" stroke-width="5" paint-order="stroke">${esc(cov.text)}</text>
           ${subHtml}
         </g>`;
     }
 
-    // C. Full-width kinetic text banner (slides right -> left, pauses captions)
+    // C. Full-width kinetic text banner (auto-fit readable size, gentle slide staying 100% on-screen)
     let bannerActive = false;
     for (const bn of (PLAN.banners || [])) {
       if (t >= bn.start && t < bn.end) {
         bannerActive = true;
         const dt = t - bn.start;
         const dur = Math.max(0.25, bn.end - bn.start);
-        const pIn = easeOutCubic(dt / 0.18);
+        const pIn = easeOutCubic(dt / 0.22);
         const pOut = bn.end - t < 0.14 ? clamp01((bn.end - t) / 0.14) : 1;
         const op = Math.min(pIn, pOut);
-        const slideX = 180 * (1 - pIn) - (dt / dur) * 110;
-        const bh = 248;
-        const by = 820;
+        const txtStr = String(bn.text || "");
+        const bnFs = Math.min(80, Math.floor(840 / Math.max(1, txtStr.length)));
+        const slideX = 95 * (1 - pIn) - (dt / dur) * 28;
+        const bh = 212;
+        const by = 840;
         parts += `
           <g opacity="${op.toFixed(3)}">
-            <rect x="0" y="${by}" width="1080" height="${bh}" fill="rgba(51,37,29,0.90)"/>
-            <rect x="0" y="${by}" width="1080" height="10" fill="#F9C442"/>
-            <rect x="0" y="${by + bh - 10}" width="1080" height="10" fill="#B7591B"/>
-            <text x="${(540 + slideX).toFixed(1)}" y="${by + 162}" text-anchor="middle" fill="#F9C442" font-size="126" font-weight="900" transform="skewX(-6)" style="transform-origin:540px ${by + 124}px">${esc(bn.text || "")}</text>
+            <rect x="0" y="${by}" width="1080" height="${bh}" fill="rgba(51,37,29,0.92)"/>
+            <rect x="0" y="${by}" width="1080" height="8" fill="#F9C442"/>
+            <rect x="0" y="${by + bh - 8}" width="1080" height="8" fill="#B7591B"/>
+            <text x="${(540 + slideX).toFixed(1)}" y="${by + Math.round(bh / 2 + bnFs * 0.35)}" text-anchor="middle" fill="#F9C442" font-size="${bnFs}" font-weight="900" transform="skewX(-6)" style="transform-origin:540px ${by + Math.round(bh / 2)}px">${esc(txtStr)}</text>
           </g>`;
       }
     }

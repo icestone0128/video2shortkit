@@ -23,7 +23,7 @@ import tempfile
 from pathlib import Path
 from typing import List, Tuple
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -64,6 +64,29 @@ def has_playwright_chromium() -> bool:
         return True
     except Exception:
         return False
+
+
+def _find_mediapipe_python() -> str | None:
+    """Locate a Python interpreter that has mediapipe + cv2 installed for borderless person cutout."""
+    candidates = [sys.executable]
+    home = Path.home()
+    for pat in (
+        home / ".local/share/agent-tools/project-runtimes",
+        home / ".codex/python-tools",
+    ):
+        if pat.exists():
+            for p in sorted(pat.glob("*/.venv/bin/python")):
+                candidates.append(str(p))
+    for py in candidates:
+        if not Path(py).exists():
+            continue
+        try:
+            r = subprocess.run([py, "-c", "import mediapipe, cv2"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if r.returncode == 0:
+                return py
+        except Exception:
+            pass
+    return None
 
 
 def _clamp01(x: float) -> float:
@@ -197,14 +220,6 @@ def _draw_cutaway_pillow(draw: ImageDraw.ImageDraw, cut: dict, dt: float, font_p
                     draw.line([540, ay1, 540, ay2], fill=(183, 89, 27, 255), width=7)
 
 
-    # PiP transparent cutout hole + frame (bottom-right: 764, 1510, 264x330)
-    if cut.get("pip", True):
-        px, py, pw, ph = 764, 1510, 264, 330
-        draw.rounded_rectangle([px, py, px + pw, py + ph], radius=28, fill=(0, 0, 0, 0))
-        draw.rounded_rectangle([px - 4, py - 4, px + pw + 4, py + ph + 4], radius=31, outline=(183, 89, 27, 255), width=8)
-        draw.rounded_rectangle([px, py, px + pw, py + ph], radius=28, outline=(249, 196, 66, 255), width=3)
-
-
 def render_frame_pillow(t: float, plan: dict, font_path: Path) -> Image.Image:
     """Pure-Python Pillow transparent overlay renderer (zero browser dependencies)."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -263,28 +278,32 @@ def render_frame_pillow(t: float, plan: dict, font_path: Path) -> Image.Image:
         if sub_txt:
             draw.text((left_x + 32, top_y + 168), sub_txt, fill=(107, 95, 85, 255), font=f_sub)
 
-    # 2. FX layer in Pillow (cover title, banners, stickers)
+    # 2. FX layer in Pillow (auto-fit cover title, auto-fit banners, stickers)
     banner_active = False
     cov = plan.get("cover_title") or {}
     if cov.get("text") and 0.0 <= t < float(cov.get("duration", 0.45)):
-        f_cov = ImageFont.truetype(str(font_path), 104)
-        draw.rounded_rectangle([64, 424, 1016, 600], radius=28, fill=(51, 37, 29, 225), outline=(249, 196, 66, 255), width=5)
-        cb = draw.textbbox((0, 0), str(cov["text"]), font=f_cov)
-        draw.text((540 - (cb[2] - cb[0]) // 2, 460), str(cov["text"]), fill=(249, 196, 66, 255), font=f_cov)
+        cov_txt = str(cov["text"])
+        cov_fs = min(82, int(820 / max(1, len(cov_txt))))
+        f_cov = ImageFont.truetype(str(font_path), cov_fs)
+        draw.rounded_rectangle([64, 418, 1016, 582], radius=28, fill=(51, 37, 29, 230), outline=(249, 196, 66, 255), width=5)
+        cb = draw.textbbox((0, 0), cov_txt, font=f_cov)
+        draw.text((540 - (cb[2] - cb[0]) // 2, 500 - (cb[3] - cb[1]) // 2 - cb[1] // 2), cov_txt, fill=(249, 196, 66, 255), font=f_cov)
         if cov.get("sub"):
-            draw.rounded_rectangle([240, 612, 840, 670], radius=28, fill=(183, 89, 27, 255))
+            draw.rounded_rectangle([240, 596, 840, 652], radius=28, fill=(183, 89, 27, 255))
             sb = draw.textbbox((0, 0), str(cov["sub"]), font=f_sub)
-            draw.text((540 - (sb[2] - sb[0]) // 2, 622), str(cov["sub"]), fill=(255, 255, 255, 255), font=f_sub)
+            draw.text((540 - (sb[2] - sb[0]) // 2, 606), str(cov["sub"]), fill=(255, 255, 255, 255), font=f_sub)
 
     for bn in plan.get("banners") or []:
         if float(bn["start"]) <= t < float(bn["end"]):
             banner_active = True
-            f_bn = ImageFont.truetype(str(font_path), 116)
-            draw.rectangle([0, 820, W, 1068], fill=(51, 37, 29, 232))
-            draw.rectangle([0, 820, W, 830], fill=(249, 196, 66, 255))
-            draw.rectangle([0, 1058, W, 1068], fill=(183, 89, 27, 255))
-            bb = draw.textbbox((0, 0), str(bn.get("text", "")), font=f_bn)
-            draw.text((540 - (bb[2] - bb[0]) // 2, 882), str(bn.get("text", "")), fill=(249, 196, 66, 255), font=f_bn)
+            bn_txt = str(bn.get("text", ""))
+            bn_fs = min(80, int(840 / max(1, len(bn_txt))))
+            f_bn = ImageFont.truetype(str(font_path), bn_fs)
+            draw.rectangle([0, 840, W, 1052], fill=(51, 37, 29, 235))
+            draw.rectangle([0, 840, W, 848], fill=(249, 196, 66, 255))
+            draw.rectangle([0, 1044, W, 1052], fill=(183, 89, 27, 255))
+            bb = draw.textbbox((0, 0), bn_txt, font=f_bn)
+            draw.text((540 - (bb[2] - bb[0]) // 2, 946 - (bb[3] - bb[1]) // 2 - bb[1] // 2), bn_txt, fill=(249, 196, 66, 255), font=f_bn)
 
     for st in plan.get("stickers") or []:
         if float(st["start"]) <= t < float(st["end"]):
@@ -369,17 +388,52 @@ def build_base_video(input_mp4: Path, plan: dict, work_dir: Path) -> Tuple[Path,
             )
         parts.append(vf)
         v_labels.append(f"[v{i}]")
-    parts.append(f"{''.join(v_labels)}concat=n={len(v_labels)}:v=1:a=0[vout]")
+    parts.append(f"{''.join(v_labels)}concat=n={len(v_labels)}:v=1:a=0[vconcat]")
 
     base_mp4 = work_dir / "base_1080x1920.mp4"
-    run_cmd([
-        ffmpeg, "-y", "-i", str(input_mp4),
-        "-filter_complex", ";".join(parts),
-        "-map", "[vout]", "-map", "0:a:0",
-        "-c:v", "libx264", "-crf", "17", "-preset", "fast", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-ar", "48000",
-        "-shortest", str(base_mp4),
-    ])
+    # Optional shrink + blurred-edge framing ("blur_inset") for close-up talking-head videos
+    # Gives generous top/bottom frosted breathing room so cards/titles/captions never crowd the face
+    if plan.get("framing") == "blur_inset":
+        inset_scale = float(plan.get("inset_scale", 0.78))
+        iw = int(round(W * inset_scale)) // 2 * 2
+        ih = int(round(H * inset_scale)) // 2 * 2
+        ix = (W - iw) // 2
+        iy = int(plan.get("inset_y", max(180, (H - ih) // 2 + 50)))
+        # Create soft-feathered alpha mask so shrunk video blends seamlessly into blurred background
+        feather = 36
+        mask_img = Image.new("L", (iw, ih), 0)
+        md = ImageDraw.Draw(mask_img)
+        md.rounded_rectangle([feather, feather, iw - feather, ih - feather], radius=36, fill=255)
+        mask_img = mask_img.filter(ImageFilter.GaussianBlur(radius=feather * 0.55))
+        mask_path = work_dir / "inset_mask.png"
+        mask_img.save(mask_path)
+
+        parts.append(
+            f"[vconcat]split=2[vbg_raw][vfg_raw];"
+            f"[vbg_raw]gblur=sigma=34,eq=brightness=-0.06:saturation=0.88[vbg];"
+            f"[vfg_raw]scale={iw}:{ih}:flags=lanczos,format=rgba[vfg_s];"
+            f"[1:v]format=gray[vmask];"
+            f"[vfg_s][vmask]alphamerge[vfg_soft];"
+            f"[vbg][vfg_soft]overlay={ix}:{iy}:format=auto[vout]"
+        )
+        run_cmd([
+            ffmpeg, "-y", "-i", str(input_mp4), "-loop", "1", "-i", str(mask_path),
+            "-filter_complex", ";".join(parts),
+            "-map", "[vout]", "-map", "0:a:0",
+            "-c:v", "libx264", "-crf", "17", "-preset", "fast", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-ar", "48000",
+            "-shortest", str(base_mp4),
+        ])
+    else:
+        parts[-1] = f"{''.join(v_labels)}concat=n={len(v_labels)}:v=1:a=0[vout]"
+        run_cmd([
+            ffmpeg, "-y", "-i", str(input_mp4),
+            "-filter_complex", ";".join(parts),
+            "-map", "[vout]", "-map", "0:a:0",
+            "-c:v", "libx264", "-crf", "17", "-preset", "fast", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-ar", "48000",
+            "-shortest", str(base_mp4),
+        ])
     return base_mp4, float(probe_media(base_mp4)["duration"])
 
 
@@ -527,11 +581,7 @@ def render_preview_sheet(base_mp4: Path, plan: dict, dur: float, out_png: Path, 
                 bg_p = tdir / f"bg_{i}.png"
                 run_cmd([ffmpeg, "-y", "-ss", f"{t:.2f}", "-i", str(base_mp4), "-frames:v", "1", str(bg_p)])
                 bg = Image.open(bg_p).convert("RGBA")
-                # Composite corner PiP talking head underneath overlay during cutaways
                 in_cut = any(cw["start"] <= t < cw["end"] and cw.get("pip", True) for cw in (plan.get("cutaways") or []))
-                if in_cut:
-                    pip_crop = bg.crop((108, 160, 108 + 864, 160 + 1080)).resize((264, 330), Image.Resampling.LANCZOS)
-                    bg.paste(pip_crop, (764, 1510))
                 if renderer == "playwright" and page is not None:
                     ov_p = tdir / f"ov_{i}.png"
                     page.evaluate("(t) => window.draw(t)", t)
@@ -539,7 +589,22 @@ def render_preview_sheet(base_mp4: Path, plan: dict, dur: float, out_png: Path, 
                     ov = Image.open(ov_p).convert("RGBA")
                 else:
                     ov = render_frame_pillow(t, plan, font_path)
-                comp = Image.alpha_composite(bg, ov).convert("RGB").resize((324, 576), Image.Resampling.LANCZOS)
+                comp_rgba = Image.alpha_composite(bg, ov)
+                # Composite borderless cutout speaker ON TOP of cutaway animation (Style A/B PiP)
+                if in_cut:
+                    mp_py = _find_mediapipe_python()
+                    if mp_py:
+                        cut_p = tdir / f"cutout_{i}.png"
+                        run_cmd([
+                            mp_py, str(ROOT / "scripts/person_cutout.py"),
+                            "--input", str(base_mp4), "--intervals-json", "[]",
+                            "--out-dir", str(cut_p), "--model-dir", str(ROOT / "assets/models"),
+                            "--single-time", f"{t:.2f}", "--width", "400", "--height", "534",
+                        ])
+                        if cut_p.exists():
+                            person = Image.open(cut_p).convert("RGBA")
+                            comp_rgba.alpha_composite(person, (W - 400, H - 534))
+                comp = comp_rgba.convert("RGB").resize((324, 576), Image.Resampling.LANCZOS)
                 tiles.append((f"#{i} ({t:.1f}s)", comp))
         finally:
             if browser:
@@ -651,29 +716,47 @@ def render_short(
 
         ffmpeg = get_ffmpeg()
         out_mp4.parent.mkdir(parents=True, exist_ok=True)
-        pip_cuts = [cw for cw in (plan.get("cutaways") or []) if cw.get("pip", True)]
-        if pip_cuts:
-            en = "+".join(f"between(t,{float(cw['start']):.3f},{float(cw['end']):.3f})" for cw in pip_cuts)
-            fc = (
-                "[0:v]split=2[bg][src_pip];"
-                "[src_pip]crop=864:1080:108:160,scale=264:330:flags=lanczos[pip];"
-                f"[bg][pip]overlay=764:1510:enable='{en}'[bg_pip];"
-                "[bg_pip][1:v]overlay=0:0:format=auto:shortest=1[outv]"
-            )
+        pip_cuts = [[float(cw["start"]), float(cw["end"])] for cw in (plan.get("cutaways") or []) if cw.get("pip", True)]
+        mp_py = _find_mediapipe_python() if pip_cuts else None
+        if pip_cuts and mp_py:
+            cut_dir = work_dir / "cutout_frames"
+            print("[render] Generating borderless person cutout PiP (Style A/B, MediaPipe CPU)...")
+            run_cmd([
+                mp_py, str(ROOT / "scripts/person_cutout.py"),
+                "--input", str(base_mp4),
+                "--intervals-json", json.dumps(pip_cuts),
+                "--out-dir", str(cut_dir),
+                "--model-dir", str(ROOT / "assets/models"),
+                "--width", "400", "--height", "534",
+            ])
+            run_cmd([
+                ffmpeg, "-y",
+                "-i", str(base_mp4),
+                "-framerate", str(FPS), "-i", str(ov_dir / "frame_%05d.png"),
+                "-framerate", str(FPS), "-i", str(cut_dir / "cut_%05d.png"),
+                "-i", str(master_wav),
+                "-filter_complex",
+                f"[0:v][1:v]overlay=0:0:format=auto:shortest=1[with_ov];"
+                f"[with_ov][2:v]overlay={W - 400}:{H - 534}:format=auto:shortest=1[outv]",
+                "-map", "[outv]", "-map", "3:a:0",
+                "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
+                "-movflags", "+faststart",
+                "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+                str(out_mp4),
+            ])
         else:
-            fc = "[0:v][1:v]overlay=0:0:format=auto:shortest=1[outv]"
-        run_cmd([
-            ffmpeg, "-y",
-            "-i", str(base_mp4),
-            "-framerate", str(FPS), "-i", str(ov_dir / "frame_%05d.png"),
-            "-i", str(master_wav),
-            "-filter_complex", fc,
-            "-map", "[outv]", "-map", "2:a:0",
-            "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
-            "-movflags", "+faststart",
-            "-c:a", "aac", "-b:a", "192k", "-ac", "2",
-            str(out_mp4),
-        ])
+            run_cmd([
+                ffmpeg, "-y",
+                "-i", str(base_mp4),
+                "-framerate", str(FPS), "-i", str(ov_dir / "frame_%05d.png"),
+                "-i", str(master_wav),
+                "-filter_complex", "[0:v][1:v]overlay=0:0:format=auto:shortest=1[outv]",
+                "-map", "[outv]", "-map", "2:a:0",
+                "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
+                "-movflags", "+faststart",
+                "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+                str(out_mp4),
+            ])
 
     out_srt = out_mp4.with_suffix(".srt")
     write_srt(plan.get("beats") or [], out_srt)

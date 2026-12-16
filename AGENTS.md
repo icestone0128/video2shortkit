@@ -5,9 +5,9 @@
 ## 核心原則
 
 - **零外部 API / 零私有資料庫**：轉錄一律用本機 `faster-whisper`；配樂與音效一律用本 repo 內嵌的純 Python 合成器（`scripts/audio/synth_score.py`、`scripts/audio/sfx_synth.py`）；FFmpeg 優先用系統版，無系統版時自動使用 `imageio-ffmpeg` 內建靜態版（免 sudo）。
-- **字卡必須夠大、且字卡與字幕都絕不能遮住人臉**：`templates/overlay.html` 與 Pillow 退路皆採放大字卡設計（主標題 48–50px、膠囊與副標 28–32px、SVG 圖示 152px），不得縮小成難以閱讀的小字；同時無論上方概念字卡或下方字幕，**都嚴禁遮擋講者的臉部、眼睛、嘴巴或壓到頭頂**（可透過 `storyboard_plan.json` 的 `layout.card_top` 與 `layout.caption_y` 微調位置）。
-- **真人＋全螢幕程式動畫插卡（含右下角真人 PiP）與五大快剪特效**：
-  - 全螢幕動畫（`cutaways`）：講到核心觀念的 2.5–4 秒切進 `1080×1920` 30fps 逐格動畫（`flow`／`compare`／`mindmap`／`bars`，附點陣底紋、螢光筆刷過、流動虛線與進度條），同時把講者自動縮進**右下角圓角子母畫面（PiP）**，轉場完全不突兀。
+- **字卡必須夠大、標題／橫條防爆框、且人臉佔滿版面時用「影片縮小＋外圍霧化」**：`templates/overlay.html` 與 Pillow 退路皆採放大字卡設計（主標題 48–50px、膠囊與副標 28–32px、SVG 圖示 152px），封面大標題與滿版滑動橫條依字數自動縮放絕不超出外框或跑出螢幕；若原始錄影人臉佔太大版面容易被字卡或標題遮擋，請在 `storyboard_plan.json` 啟用 **`"framing": "blur_inset"`**（搭配 `"inset_scale": 0.78`），將原片縮到適當大小並於外圍做柔邊霧化背景，自然留出上下空間放置字卡、標題與動畫，嚴禁遮擋人臉。
+- **真人＋全螢幕程式動畫插卡（無外框去背人像 PiP）與五大快剪特效**：
+  - 全螢幕動畫（`cutaways`）：講到核心觀念的 2.5–4 秒切進 `1080×1920` 30fps 逐格動畫（`flow`／`compare`／`mindmap`／`bars`，附點陣底紋、螢光筆刷過、流動虛線與進度條），同時用本機輕量 MediaPipe（`scripts/person_cutout.py`，約 250KB 模型）把講者**去背成無外框人像**放進右下角（照風格 A／B 做法，不額外加方框），轉場完全不突兀。
   - 五大節奏特效（一支片合計點綴 2–4 次，不每句亂加）：① **第 0 格吸睛大標題封面（`cover_title`）**、② **滿版大字橫條（`banners`，2.5 倍大字由右往左滑過＋暫收字幕＋`whoosh`）**、③ **放射狀速度線（`speedlines`，開場或高潮 1 秒＋`whoosh`）**、④ **比喻小貼紙彈出（`stickers`：`confused|silence|zongzi|lightbulb|warning|target`＋`pop`）**、⑤ **關鍵轉折「配樂抽空留白」（`bgm_drops`，抽空 0.35–0.5 秒再回來）**。
   - Playwright 與純 Python Pillow 退路皆完整支援，Meta Muse 沙盒免 sudo 100% 可跑。
 - **渲染器自動降級**：預設 `--renderer auto`，環境有 Playwright Chromium 時使用 HTML/SVG 高質感模式；在無法安裝瀏覽器系統庫的沙盒（如部分雲端 Linux 容器）自動切換純 Python Pillow 渲染，確保 100% 可出片。

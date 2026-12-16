@@ -7,3 +7,7 @@ opencc-python-reimplemented>=0.1.7
 
 # Optional high-craft HTML/SVG renderer (auto-falls back to Pillow if Chromium is unavailable)
 playwright>=1.45.0
+
+# Optional lightweight CPU person cutout for borderless PiP during full-screen animations (~250KB tflite model)
+mediapipe>=0.10.14
+opencv-python-headless>=4.9.0
