@@ -66,6 +66,137 @@ def has_playwright_chromium() -> bool:
         return False
 
 
+def _clamp01(x: float) -> float:
+    return max(0.0, min(1.0, x))
+
+
+def _ease_out_cubic(x: float) -> float:
+    c = _clamp01(x)
+    return 1.0 - (1.0 - c) ** 3
+
+
+def _draw_cutaway_pillow(draw: ImageDraw.ImageDraw, cut: dict, dt: float, font_path: Path) -> None:
+    """Pure-Python Pillow full-screen programmed animation cutaway (flow / compare / mindmap / bars)."""
+    dark = cut.get("theme") == "roast"
+    bg = (51, 37, 29, 255) if dark else (247, 245, 241, 255)
+    card_bg = (62, 46, 36, 255) if dark else (255, 255, 255, 255)
+    border = (92, 71, 59, 255) if dark else (229, 225, 217, 255)
+    ink = (247, 245, 241, 255) if dark else (43, 36, 32, 255)
+    tea = (213, 200, 188, 255) if dark else (107, 95, 85, 255)
+    kicker_bg = (90, 66, 32, 255) if dark else (255, 235, 223, 255)
+    kicker_fg = (249, 196, 66, 255) if dark else (142, 66, 11, 255)
+    cat_colors = [(0, 132, 126), (35, 88, 138), (120, 96, 160), (123, 64, 107)]
+
+    draw.rectangle([0, 0, W, H], fill=bg)
+    draw.rectangle([0, 0, W, 14], fill=(183, 89, 27, 255))
+
+    f_kicker = ImageFont.truetype(str(font_path), 30)
+    f_h1 = ImageFont.truetype(str(font_path), 64)
+    f_sub = ImageFont.truetype(str(font_path), 34)
+    f_item = ImageFont.truetype(str(font_path), 40)
+    f_desc = ImageFont.truetype(str(font_path), 30)
+    f_num = ImageFont.truetype(str(font_path), 34)
+
+    p_hdr = _ease_out_cubic(dt / 0.35)
+    dy = int((1.0 - p_hdr) * 28)
+    kicker = str(cut.get("kicker") or "程式動畫圖解")
+    draw.rounded_rectangle([86, 210 + dy, 406, 268 + dy], radius=28, fill=kicker_bg)
+    kb = draw.textbbox((0, 0), kicker, font=f_kicker)
+    draw.text((246 - (kb[2] - kb[0]) // 2, 220 + dy), kicker, fill=kicker_fg, font=f_kicker)
+    draw.text((86, 286 + dy), str(cut.get("title") or ""), fill=ink, font=f_h1)
+    draw.rounded_rectangle([86, 378 + dy, 306, 388 + dy], radius=5, fill=(249, 196, 66, 255))
+    if cut.get("subtitle"):
+        draw.text((86, 408 + dy), str(cut["subtitle"]), fill=tea, font=f_sub)
+
+    anim = cut.get("anim") or "flow"
+    items = cut.get("items") or []
+
+    if anim == "compare":
+        left = items[0] if len(items) > 0 else {"label": "常見誤區", "desc": "沒有焦點地發問"}
+        right = items[1] if len(items) > 1 else {"label": "正確做法", "desc": "先鎖定核心問題意識"}
+        p_l = _ease_out_cubic((dt - 0.15) / 0.45)
+        p_r = _ease_out_cubic((dt - 0.55) / 0.48)
+        if p_l > 0.05:
+            ly = 560 + int((1.0 - p_l) * 40)
+            draw.rounded_rectangle([86, ly, 994, ly + 250], radius=26,
+                                   fill=(74, 42, 45, 255) if dark else (255, 234, 235, 255),
+                                   outline=(159, 62, 75, 255), width=4)
+            draw.ellipse([132, ly + 81, 220, ly + 169], fill=(159, 62, 75, 255))
+            draw.text((160, ly + 100), "X", fill=(255, 255, 255, 255), font=f_item)
+            draw.text((252, ly + 62), str(left.get("label", "")), fill=(146, 57, 69, 255) if not dark else (255, 184, 190, 255), font=f_item)
+            draw.text((252, ly + 132), str(left.get("desc", "")), fill=ink, font=f_desc)
+        if p_r > 0.05:
+            ry = 890 + int((1.0 - p_r) * 40)
+            draw.rounded_rectangle([86, ry, 994, ry + 270], radius=26,
+                                   fill=(38, 59, 30, 255) if dark else (232, 245, 225, 255),
+                                   outline=(75, 131, 35, 255), width=5)
+            draw.ellipse([130, ry + 89, 222, ry + 181], fill=(75, 131, 35, 255))
+            draw.text((158, ry + 110), "OK", fill=(255, 255, 255, 255), font=f_num)
+            draw.text((252, ry + 66), str(right.get("label", "")), fill=(59, 105, 25, 255) if not dark else (181, 232, 155, 255), font=f_item)
+            draw.text((252, ry + 140), str(right.get("desc", "")), fill=ink, font=f_desc)
+    elif anim == "mindmap":
+        cx, cy = 540, 835
+        targets = [(250, 615), (830, 615), (250, 1055), (830, 1055)]
+        for idx, b in enumerate(items[:4]):
+            tx, ty = targets[idx]
+            p_l = _ease_out_cubic((dt - (0.32 + idx * 0.18)) / 0.36)
+            p_n = _ease_out_cubic((dt - (0.48 + idx * 0.18)) / 0.34)
+            col = cat_colors[idx % len(cat_colors)] + (255,)
+            if p_l > 0.05:
+                ex = int(cx + (tx - cx) * p_l)
+                ey = int(cy + (ty - cy) * p_l)
+                draw.line([cx, cy, ex, ey], fill=col, width=8)
+            if p_n > 0.05:
+                draw.rounded_rectangle([tx - 180, ty - 76, tx + 180, ty + 76], radius=22, fill=card_bg, outline=col, width=5)
+                draw.text((tx - 150, ty - 42), str(b.get("label", "")), fill=ink, font=f_num)
+                draw.text((tx - 150, ty + 10), str(b.get("desc", "")), fill=tea, font=f_desc)
+        hub = str(cut.get("hub") or (items[0].get("label") if items else "核心"))
+        draw.ellipse([cx - 118, cy - 118, cx + 118, cy + 118], fill=(183, 89, 27, 255), outline=(249, 196, 66, 255), width=8)
+        hb = draw.textbbox((0, 0), hub, font=f_item)
+        draw.text((cx - (hb[2] - hb[0]) // 2, cy - 24), hub, fill=(255, 255, 255, 255), font=f_item)
+    elif anim == "bars":
+        lst = items[:4]
+        max_v = max([1.0] + [float(it.get("value", 100)) for it in lst])
+        for idx, it in enumerate(lst):
+            y = 570 + idx * 158
+            p = _ease_out_cubic((dt - (0.18 + idx * 0.16)) / 0.52)
+            val = float(it.get("value", 80))
+            is_top = val == max_v
+            col = (183, 89, 27, 255) if is_top else cat_colors[idx % len(cat_colors)] + (255,)
+            draw.text((96, y - 36), str(it.get("label", "")), fill=ink, font=f_num)
+            pct_col = (249, 196, 66, 255) if (dark and is_top) else (ink if dark else col)
+            draw.text((860, y - 36), f"{int(round(val * p))}{it.get('unit', '%')}", fill=pct_col, font=f_num)
+            draw.rounded_rectangle([96, y + 16, 984, y + 60], radius=22, fill=border)
+            bw = max(24, int((val / max_v) * 690 * p))
+            draw.rounded_rectangle([96, y + 16, 96 + bw, y + 60], radius=22, fill=col)
+    else:
+        # flow
+        lst = items[:4]
+        step_h = 172 if len(lst) <= 3 else 140
+        gap = 52 if len(lst) <= 3 else 34
+        for idx, it in enumerate(lst):
+            y = 550 + idx * (step_h + gap)
+            p_b = _ease_out_cubic((dt - (0.12 + idx * 0.24)) / 0.42)
+            if p_b < 0.05:
+                continue
+            is_last = idx == len(lst) - 1
+            col = (183, 89, 27, 255) if is_last else cat_colors[idx % len(cat_colors)] + (255,)
+            bfill = ((84, 44, 18, 255) if dark else (255, 235, 223, 255)) if is_last else card_bg
+            yy = y + int((1.0 - p_b) * 24)
+            draw.rounded_rectangle([86, yy, 994, yy + step_h], radius=24, fill=bfill, outline=col, width=5 if is_last else 3)
+            cy = yy + step_h // 2
+            draw.ellipse([126, cy - 38, 202, cy + 38], fill=col)
+            draw.text((146, cy - 20), f"0{idx + 1}", fill=(255, 255, 255, 255), font=f_num)
+            draw.text((232, cy - 42), str(it.get("label", "")), fill=ink, font=f_item)
+            draw.text((232, cy + 12), str(it.get("desc", "")), fill=tea, font=f_desc)
+            if not is_last:
+                p_a = _ease_out_cubic((dt - (0.30 + idx * 0.24)) / 0.28)
+                if p_a > 0.05:
+                    ay1 = yy + step_h + 6
+                    ay2 = ay1 + int((gap - 14) * p_a)
+                    draw.line([540, ay1, 540, ay2], fill=(183, 89, 27, 255), width=7)
+
+
 def render_frame_pillow(t: float, plan: dict, font_path: Path) -> Image.Image:
     """Pure-Python Pillow transparent overlay renderer (zero browser dependencies)."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -79,12 +210,22 @@ def render_frame_pillow(t: float, plan: dict, font_path: Path) -> Image.Image:
     f_cap = ImageFont.truetype(str(font_path), 64)
     f_cap_em = ImageFont.truetype(str(font_path), 70)
 
-    # 1. Active concept card (large mobile-readable sizing)
-    active_card = None
-    for c in plan.get("cards") or []:
-        if c["start"] <= t < c["end"]:
-            active_card = c
+    # 0. Full-screen programmed animation cutaway (B-roll)
+    active_cut = None
+    for cw in plan.get("cutaways") or []:
+        if cw["start"] <= t < cw["end"]:
+            active_cut = cw
             break
+    if active_cut:
+        _draw_cutaway_pillow(draw, active_cut, t - float(active_cut["start"]), font_path)
+
+    # 1. Active concept card (hidden during full-screen cutaway)
+    active_card = None
+    if not active_cut:
+        for c in plan.get("cards") or []:
+            if c["start"] <= t < c["end"]:
+                active_card = c
+                break
     if active_card:
         default_top = 288 if is_public else 108
         top_y = int(layout.get("card_top", default_top))
@@ -263,6 +404,11 @@ def build_audio_mix(base_mp4: Path, plan: dict, dur: float, work_dir: Path) -> P
                 if at > t + 0.5:
                     cues.append({"t": round(at - 0.06, 3), "sound": "blip", "gain": 0.85,
                                  "args": {"freq": 1318.51, "dur": 0.20}})
+        for cw in plan.get("cutaways") or []:
+            ct = float(cw["start"])
+            if ct > 0.15:
+                cues.append({"t": round(max(0.05, ct - 0.06), 3), "sound": "chime", "gain": 0.95,
+                             "args": {"freqs": [880.0, 1108.73, 1318.51], "dur": 0.50, "tau": 0.20}})
         if cues:
             cue_file = work_dir / "sfx_cues.json"
             cue_file.write_text(
@@ -302,6 +448,10 @@ def build_audio_mix(base_mp4: Path, plan: dict, dur: float, work_dir: Path) -> P
 def render_preview_sheet(base_mp4: Path, plan: dict, dur: float, out_png: Path, renderer: str, font_path: Path) -> None:
     ffmpeg = get_ffmpeg()
     times = [0.0, dur * 0.28, dur * 0.60, max(0.0, dur - 0.5)]
+    cutaways = plan.get("cutaways") or []
+    if cutaways:
+        cw = cutaways[0]
+        times[2] = min(max(0.0, dur - 0.2), float(cw["start"]) + (float(cw["end"]) - float(cw["start"])) * 0.65)
     tiles = []
     with tempfile.TemporaryDirectory() as td:
         tdir = Path(td)

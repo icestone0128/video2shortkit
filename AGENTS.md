@@ -6,6 +6,7 @@
 
 - **零外部 API / 零私有資料庫**：轉錄一律用本機 `faster-whisper`；配樂與音效一律用本 repo 內嵌的純 Python 合成器（`scripts/audio/synth_score.py`、`scripts/audio/sfx_synth.py`）；FFmpeg 優先用系統版，無系統版時自動使用 `imageio-ffmpeg` 內建靜態版（免 sudo）。
 - **字卡必須夠大、且字卡與字幕都絕不能遮住人臉**：`templates/overlay.html` 與 Pillow 退路皆採放大字卡設計（主標題 48–50px、膠囊與副標 28–32px、SVG 圖示 152px），不得縮小成難以閱讀的小字；同時無論上方概念字卡或下方字幕，**都嚴禁遮擋講者的臉部、眼睛、嘴巴或壓到頭頂**（可透過 `storyboard_plan.json` 的 `layout.card_top` 與 `layout.caption_y` 微調位置）。
+- **真人＋全螢幕程式動畫插卡混剪（`cutaways`）**：平時保留真人畫面＋上方放大概念字卡，並在講到核心觀念的 2.5–4 秒切進**全螢幕 1080×1920 逐格程式動畫插卡**（支援 4 種動態模板：`flow` 流程拆解、`compare` 迷思與正解對比、`mindmap` 放射心智圖、`bars` 動態長條圖；支援 `paper` 宣紙白與 `roast` 深焙暗場），講完再切回真人臉，既不擋臉又大幅提升視覺節奏！Playwright 與純 Python Pillow 退路皆完整支援逐格動畫。
 - **渲染器自動降級**：預設 `--renderer auto`，環境有 Playwright Chromium 時使用 HTML/SVG 高質感模式；在無法安裝瀏覽器系統庫的沙盒（如部分雲端 Linux 容器）自動切換純 Python Pillow 渲染，確保 100% 可出片。
 
 ## 標準執行流程（含必問互動關卡）
@@ -15,10 +16,10 @@
 2. **去停頓與離線轉錄**：
    - 執行 `scripts/smart_cut.py <原片> --out work/<任務名>/cut.mp4` 去除空白停頓。
    - 執行 `scripts/transcribe.py work/<任務名>/cut.mp4 --out-json work/<任務名>/transcript.json --out-srt work/<任務名>/transcript_raw.srt --model small`。
-3. **設計分鏡與高密度概念圖解小卡（參考 `examples/demo_plan.json`）**：
-   - 讀完 `transcript.json`，替使用者設計 5–8 張連續動態概念圖解小卡（`cards`）與短拍字幕（每拍建議 5–8 字，重點句標 `emphasis: true`），校正明顯聽寫錯字，存為 `work/<任務名>/storyboard_plan.json`。
+3. **設計分鏡、概念圖解小卡與全螢幕程式動畫插卡（參考 `examples/demo_plan.json`）**：
+   - 讀完 `transcript.json`，替使用者設計 5–8 張連續動態概念圖解小卡（`cards`）、**2–3 段全螢幕程式動畫插卡（`cutaways`，每段 2.5–4 秒，選用 `flow`／`compare`／`mindmap`／`bars`）**，與短拍字幕（每拍建議 5–8 字，重點句標 `emphasis: true`），校正明顯聽寫錯字，存為 `work/<任務名>/storyboard_plan.json`。
 4. **互動關卡（動手算圖前，必須先停下來問使用者這 4 件事）**：
-   - **分鏡與概念小卡是否可行**：列出預計片長、切角與每張小卡的標題與時間段，確認是否要調整。
+   - **分鏡、概念小卡與全螢幕動畫插卡是否可行**：列出預計片長、切角、每張小卡標題，以及哪幾秒會切進全螢幕程式動畫（與選用的動畫類型），確認是否要調整。
    - **是否需要背景音樂**：若需要，請使用者選情緒（`playful` 輕快撥弦 / `warm` 溫暖 / `bright` 明亮 / `calm` 平靜）。
    - **是否需要音效**：若需要，確認音量（預設 `-16 LUFS` 清晰叮聲，或 `-20 LUFS` 柔和）。
    - **是否公開發布**：公開發佈（`publish_mode: "public"`）套用社群平台安全區；不發佈（`publish_mode: "private"`）採較低字幕（`y=1320`）與較高卡片（`top=108`），完全避開臉與頭頂。

@@ -20,6 +20,35 @@
     { "start": 8.0,  "end": 16.0, "closeup": true },
     { "start": 16.0, "end": 24.0, "closeup": false }
   ],
+  "cutaways": [
+    {
+      "start": 5.2,
+      "end": 8.2,
+      "theme": "paper",
+      "anim": "compare",
+      "kicker": "全螢幕動畫對比",
+      "title": "為什麼對方聽不懂？",
+      "subtitle": "零散提問 vs. 核心問題意識",
+      "items": [
+        { "label": "沒有問題意識", "desc": "一次丟十個零散問題，對方抓不到重點" },
+        { "label": "先定問題意識", "desc": "鎖定單一目標與前提，提問立刻有方向" }
+      ]
+    },
+    {
+      "start": 16.2,
+      "end": 20.0,
+      "theme": "roast",
+      "anim": "flow",
+      "kicker": "核心流程動畫",
+      "title": "抓住「肉粽頭」三步驟",
+      "subtitle": "從模糊焦慮到精準提問",
+      "items": [
+        { "label": "先寫下真實困境", "desc": "別急著問解法，先說清楚卡在哪裡" },
+        { "label": "收束成一句核心目標", "desc": "這就是整串問題的「肉粽頭」" },
+        { "label": "拉出所有連帶子問題", "desc": "讓對方一聽就懂、馬上給出好答案" }
+      ]
+    }
+  ],
   "cards": [
     {
       "id": 1,

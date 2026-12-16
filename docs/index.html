@@ -693,7 +693,7 @@ th button{
         <li><strong>高密度視覺圖解</strong>：就算是真人出鏡口播，每支 60 秒短片也維持 <strong>5–8 張連續動態概念圖解小卡</strong>（約每 5–8 秒切換一次），讓觀眾邊聽邊抓結構，畫面不單調。</li>
         <li><strong>手機放大字級規格</strong>：卡片寬度達 <strong>920px</strong>（公開模式避開右側按鈕為 780px），主標題放大到 <strong>48–50px</strong>、標籤與打勾重點膠囊 <strong>28–32px</strong>，在手機小螢幕上也能毫不費力看清楚。</li>
         <li><strong>暖紙色系卡片設計</strong>：採用<strong>宣紙白（<code>#F7F5F1</code>）</strong>底色＋細沙邊框＋頂端語意色條（預設<strong>柿橘</strong>、正向／對照用<strong>芽綠</strong>、迷思／反例用<strong>胭脂紅</strong>），重點打勾膠囊隨講者語速逐項彈出。</li>
-        <li><strong>強制不遮頭臉＋動態景別</strong>：卡片固定在人物頭頂上方安全區（<code>layout.card_top</code>），且開拍前強制 4 格預覽確認<strong>絕不壓頭、絕不遮臉</strong>；鏡頭自動搭配 <code>1.0x</code> 與 <code>1.24x</code> 特寫跳剪維持節奏。</li>
+        <li><strong>強制不遮頭臉＋全螢幕程式動畫插卡</strong>：平時卡片固定在頭頂上方安全區（<code>layout.card_top</code>），講到核心觀念的 <strong>2.5–4 秒</strong>直接切進<strong>全螢幕 1080×1920 逐格程式動畫插卡</strong>（<code>flow</code> 流程拆解／<code>compare</code> 迷思對比／<code>mindmap</code> 放射心智圖／<code>bars</code> 數據長條圖），講完再切回真人臉，不擋臉又極具動感。</li>
       </ul>
     </div>
 
@@ -751,7 +751,7 @@ th button{
     </div>
     <div class="code-box light" aria-label="給 Muse 的現成提示詞">
       <div style="font-size:.86rem;color:var(--persimmon-deep);font-weight:800;margin-bottom:.35rem">首次使用請直接一鍵複製（已內建「存進固定資料夾＋記進長期記憶」指令，一週後轉 Private 也能繼續用）：</div>
-      <div id="muse-prompt-text">請幫我把 https://github.com/icestone0128/video2shortkit clone 到你的持久化工作區固定資料夾 ~/tools/video2shortkit（注意：此 repo 一週後會轉為 Private，請務必永久保留在這個本機資料夾，並把路徑與用法記進你的長期記憶 MEMORY.md，以後每次我要做手機短片就直接用 ~/tools/video2shortkit，不要再重新 clone GitHub）。接著請完整讀取裡面的 AGENTS.md 與 examples/demo_plan.json，執行 setup.py 安裝好環境，並把我上傳的這支影片製作成一支 60 秒內的直式手機短片。請依規範幫我設計 5～8 張放大版概念圖解小卡與短拍字幕（直接燒錄進畫面），並先停下來向我確認：① 分鏡與概念小卡是否可行、② 是否需要背景音樂與曲風、③ 是否需要叮聲音效、④ 公開發布或私人自用構圖，以及提供 4 格「字卡與字幕都不遮人臉」的預覽圖讓我確認後，再算成最終內嵌字幕 MP4（另附 SRT 備份檔）！</div>
+      <div id="muse-prompt-text">請幫我把 https://github.com/icestone0128/video2shortkit clone 到你的持久化工作區固定資料夾 ~/tools/video2shortkit（注意：此 repo 一週後會轉為 Private，請務必永久保留在這個本機資料夾，並把路徑與用法記進你的長期記憶 MEMORY.md，以後每次我要做手機短片就直接用 ~/tools/video2shortkit，不要再重新 clone GitHub）。接著請完整讀取裡面的 AGENTS.md、STYLE.md 與 examples/demo_plan.json，執行 setup.py 安裝好環境，並把我上傳的這支影片製作成一支 60 秒內的直式手機短片。請依規範幫我設計 5～8 張放大版概念圖解小卡、2～3 段全螢幕程式動畫插卡（flow／compare／mindmap／bars）與短拍字幕（直接燒錄進畫面），並先停下來向我確認：① 分鏡、概念小卡與全螢幕動畫插卡是否可行、② 是否需要背景音樂與曲風、③ 是否需要叮聲音效、④ 公開發布或私人自用構圖，以及提供 4 格「字卡與字幕都不遮人臉＋含全螢幕動畫畫面」的預覽圖讓我確認後，再算成最終內嵌字幕 MP4（另附 SRT 備份檔）！</div>
       <div class="copy-row">
         <button type="button" class="btn-primary" data-copy-el="muse-prompt-text" data-status="prompt-copy-status">一鍵複製完整提示詞</button>
         <button type="button" class="btn-chip" data-copy="https://github.com/icestone0128/video2shortkit" data-status="prompt-copy-status">只複製 Repo 網址</button>

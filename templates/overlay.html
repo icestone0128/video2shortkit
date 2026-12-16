@@ -22,12 +22,22 @@
     height: 1920px;
     background: transparent;
   }
+  #cutaway-layer {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
   #card-slot {
     position: absolute;
     left: 80px;
     top: 108px;
     width: 920px;
     opacity: 0;
+    z-index: 4;
   }
   .concept-card {
     width: 100%;
@@ -127,6 +137,7 @@
     justify-content: center;
     align-items: center;
     opacity: 0;
+    z-index: 6;
   }
   #caption-box {
     background: rgba(51, 37, 29, 0.86);
@@ -157,6 +168,7 @@
 </head>
 <body>
 <div id="stage">
+  <div id="cutaway-layer"></div>
   <div id="card-slot"></div>
   <div id="caption-wrap">
     <div id="caption-box"><span id="caption-text"></span></div>
@@ -204,12 +216,184 @@
     }
   };
 
+  function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+  function easeOutCubic(x) { const c = clamp01(x); return 1 - Math.pow(1 - c, 3); }
+
+  function renderCutawaySvg(cut, dt, dur) {
+    const dark = cut.theme === "roast";
+    const bg = dark ? "#33251D" : "#F7F5F1";
+    const cardBg = dark ? "#3E2E24" : "#FFFFFF";
+    const border = dark ? "#5C473B" : "#E5E1D9";
+    const ink = dark ? "#F7F5F1" : "#2B2420";
+    const tea = dark ? "#D5C8BC" : "#6B5F55";
+    const kickerBg = dark ? "rgba(249,196,66,0.2)" : "#FFEBDF";
+    const kickerFg = dark ? "#F9C442" : "#8E420B";
+    const anim = cut.anim || "flow";
+    const items = Array.isArray(cut.items) ? cut.items : [];
+    const pHeader = easeOutCubic(dt / 0.35);
+    const headerDy = (1 - pHeader) * 28;
+    const catColors = ["#00847E", "#23588A", "#7860A0", "#7B406B"];
+
+    let bodySvg = "";
+    if (anim === "compare") {
+      // Myth vs Solution dynamic split cards
+      const left = items[0] || { label: "常見誤區", desc: "沒有焦點地亂問" };
+      const right = items[1] || { label: "正確做法", desc: "先鎖定核心問題意識" };
+      const pL = easeOutCubic((dt - 0.15) / 0.45);
+      const pR = easeOutCubic((dt - 0.55) / 0.48);
+      const pVs = easeOutCubic((dt - 0.42) / 0.3);
+      const lY = 560 + (1 - pL) * 44;
+      const rY = 890 + (1 - pR) * 44;
+      bodySvg = `
+        <g opacity="${pL.toFixed(3)}" transform="translate(0,${(lY - 560).toFixed(1)})">
+          <rect x="86" y="560" width="908" height="250" rx="26" fill="${dark ? "#4A2A2D" : "#FFEAEB"}" stroke="#9F3E4B" stroke-width="4"/>
+          <rect x="86" y="560" width="18" height="250" rx="6" fill="#9F3E4B"/>
+          <circle cx="176" cy="685" r="44" fill="#9F3E4B"/>
+          <text x="176" y="704" text-anchor="middle" fill="#FFFFFF" font-size="52" font-weight="900">✗</text>
+          <text x="252" y="656" fill="${dark ? "#FFB8BE" : "#923945"}" font-size="44" font-weight="900">${esc(left.label || "")}</text>
+          <text x="252" y="726" fill="${ink}" font-size="34" font-weight="600">${esc(left.desc || "")}</text>
+        </g>
+        <g opacity="${pVs.toFixed(3)}">
+          <line x1="540" y1="822" x2="540" y2="${(822 + 56 * pVs).toFixed(1)}" stroke="#B7591B" stroke-width="8" stroke-linecap="round"/>
+          <polygon points="520,${(866 + 12 * pVs).toFixed(1)} 560,${(866 + 12 * pVs).toFixed(1)} 540,${(892 + 12 * pVs).toFixed(1)}" fill="#B7591B"/>
+        </g>
+        <g opacity="${pR.toFixed(3)}" transform="translate(0,${(rY - 890).toFixed(1)})">
+          <rect x="86" y="890" width="908" height="270" rx="26" fill="${dark ? "#263B1E" : "#E8F5E1"}" stroke="#4B8323" stroke-width="5"/>
+          <rect x="86" y="890" width="18" height="270" rx="6" fill="#4B8323"/>
+          <circle cx="176" cy="1025" r="46" fill="#4B8323"/>
+          <text x="176" y="1044" text-anchor="middle" fill="#FFFFFF" font-size="50" font-weight="900">✓</text>
+          <text x="252" y="990" fill="${dark ? "#B5E89B" : "#3B6919"}" font-size="46" font-weight="900">${esc(right.label || "")}</text>
+          <text x="252" y="1062" fill="${ink}" font-size="35" font-weight="700">${esc(right.desc || "")}</text>
+        </g>`;
+    } else if (anim === "mindmap") {
+      // Radial hub-and-spoke mindmap animation
+      const hub = cut.hub || (items[0] ? items[0].label : "核心主題");
+      const branches = items.slice(0, 4);
+      const cx = 540, cy = 835;
+      const pHub = easeOutCubic((dt - 0.08) / 0.38);
+      const targets = [
+        { x: 250, y: 615 }, { x: 830, y: 615 },
+        { x: 250, y: 1055 }, { x: 830, y: 1055 }
+      ];
+      let lines = "", nodes = "";
+      branches.forEach((b, idx) => {
+        const pt = targets[idx % 4];
+        const pLine = easeOutCubic((dt - (0.32 + idx * 0.18)) / 0.36);
+        const pNode = easeOutCubic((dt - (0.48 + idx * 0.18)) / 0.34);
+        const ex = cx + (pt.x - cx) * pLine;
+        const ey = cy + (pt.y - cy) * pLine;
+        const c = catColors[idx % catColors.length];
+        lines += `<line x1="${cx}" y1="${cy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${c}" stroke-width="8" stroke-linecap="round" opacity="${pLine.toFixed(3)}"/>`;
+        nodes += `
+          <g opacity="${pNode.toFixed(3)}" transform="translate(${pt.x},${pt.y}) scale(${(0.75 + 0.25 * pNode).toFixed(3)})">
+            <rect x="-180" y="-76" width="360" height="152" rx="22" fill="${cardBg}" stroke="${c}" stroke-width="5"/>
+            <rect x="-180" y="-76" width="360" height="14" rx="5" fill="${c}"/>
+            <text x="0" y="-6" text-anchor="middle" fill="${ink}" font-size="36" font-weight="900">${esc(b.label || "")}</text>
+            <text x="0" y="42" text-anchor="middle" fill="${tea}" font-size="26" font-weight="600">${esc(b.desc || "")}</text>
+          </g>`;
+      });
+      bodySvg = `
+        ${lines}
+        ${nodes}
+        <g opacity="${pHub.toFixed(3)}" transform="translate(${cx},${cy}) scale(${(0.6 + 0.4 * pHub).toFixed(3)})">
+          <circle cx="0" cy="0" r="118" fill="#B7591B" stroke="#F9C442" stroke-width="8"/>
+          <text x="0" y="14" text-anchor="middle" fill="#FFFFFF" font-size="40" font-weight="900">${esc(hub)}</text>
+        </g>`;
+    } else if (anim === "bars") {
+      // Animated bar chart
+      const list = items.slice(0, 4);
+      const maxVal = Math.max(1, ...list.map(it => Number(it.value || 100)));
+      list.forEach((it, idx) => {
+        const y = 570 + idx * 158;
+        const p = easeOutCubic((dt - (0.18 + idx * 0.16)) / 0.52);
+        const val = Number(it.value || 80);
+        const barW = Math.max(24, (val / maxVal) * 690 * p);
+        const isTop = val === maxVal;
+        const fill = isTop ? "#B7591B" : catColors[idx % catColors.length];
+        bodySvg += `
+          <g opacity="${clamp01(p * 1.4).toFixed(3)}">
+            <text x="96" y="${y}" fill="${ink}" font-size="36" font-weight="900">${esc(it.label || "")}</text>
+            <text x="984" y="${y}" text-anchor="end" fill="${isTop ? "#B7591B" : tea}" font-size="36" font-weight="900">${Math.round(val * p)}${esc(it.unit || "%")}</text>
+            <rect x="96" y="${y + 20}" width="888" height="44" rx="22" fill="${border}"/>
+            <rect x="96" y="${y + 20}" width="${barW.toFixed(1)}" height="44" rx="22" fill="${fill}"/>
+          </g>`;
+      });
+    } else {
+      // Default: "flow" — progressive step-by-step flowchart with growing arrows
+      const list = items.slice(0, 4);
+      const stepH = list.length <= 3 ? 172 : 140;
+      const gap = list.length <= 3 ? 52 : 34;
+      const startY = 550;
+      list.forEach((it, idx) => {
+        const y = startY + idx * (stepH + gap);
+        const pBox = easeOutCubic((dt - (0.12 + idx * 0.24)) / 0.42);
+        const isLast = idx === list.length - 1;
+        const accent = isLast ? "#B7591B" : catColors[idx % catColors.length];
+        const boxFill = isLast ? (dark ? "#542C12" : "#FFEBDF") : cardBg;
+        bodySvg += `
+          <g opacity="${pBox.toFixed(3)}" transform="translate(0,${((1 - pBox) * 28).toFixed(1)})">
+            <rect x="86" y="${y}" width="908" height="${stepH}" rx="24" fill="${boxFill}" stroke="${accent}" stroke-width="${isLast ? 5 : 3}"/>
+            <circle cx="164" cy="${y + stepH / 2}" r="38" fill="${accent}"/>
+            <text x="164" y="${y + stepH / 2 + 13}" text-anchor="middle" fill="#FFFFFF" font-size="34" font-weight="900">0${idx + 1}</text>
+            <text x="232" y="${y + stepH / 2 - 8}" fill="${ink}" font-size="40" font-weight="900">${esc(it.label || "")}</text>
+            <text x="232" y="${y + stepH / 2 + 40}" fill="${tea}" font-size="29" font-weight="600">${esc(it.desc || "")}</text>
+          </g>`;
+        if (!isLast) {
+          const pArr = easeOutCubic((dt - (0.30 + idx * 0.24)) / 0.28);
+          const ay1 = y + stepH + 6;
+          const ay2 = ay1 + (gap - 18) * pArr;
+          bodySvg += `
+            <g opacity="${pArr.toFixed(3)}">
+              <line x1="540" y1="${ay1}" x2="540" y2="${ay2.toFixed(1)}" stroke="#B7591B" stroke-width="7" stroke-linecap="round"/>
+              <polygon points="524,${(ay2 - 4).toFixed(1)} 556,${(ay2 - 4).toFixed(1)} 540,${(ay2 + 14).toFixed(1)}" fill="#B7591B"/>
+            </g>`;
+        }
+      });
+    }
+
+    return `<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1080" height="1920" fill="${bg}"/>
+      <circle cx="140" cy="200" r="260" fill="#B7591B" opacity="0.06"/>
+      <circle cx="940" cy="1660" r="320" fill="#F9C442" opacity="0.08"/>
+      <rect x="0" y="0" width="1080" height="14" fill="#B7591B"/>
+      <g opacity="${pHeader.toFixed(3)}" transform="translate(0,${headerDy.toFixed(1)})">
+        <rect x="86" y="210" width="320" height="58" rx="29" fill="${kickerBg}"/>
+        <text x="246" y="249" text-anchor="middle" fill="${kickerFg}" font-size="30" font-weight="900">${esc(cut.kicker || "程式動畫圖解")}</text>
+        <text x="86" y="346" fill="${ink}" font-size="68" font-weight="900">${esc(cut.title || "")}</text>
+        <rect x="86" y="378" width="220" height="10" rx="5" fill="#F9C442"/>
+        ${cut.subtitle ? `<text x="86" y="444" fill="${tea}" font-size="34" font-weight="600">${esc(cut.subtitle)}</text>` : ""}
+      </g>
+      ${bodySvg}
+    </svg>`;
+  }
+
   window.draw = function(t) {
-    // 1. Concept card
+    // 0. Full-screen programmed animation cutaway (B-roll)
+    const cutLayer = document.getElementById("cutaway-layer");
+    let activeCut = null;
+    for (const cw of (PLAN.cutaways || [])) {
+      if (t >= cw.start && t < cw.end) { activeCut = cw; break; }
+    }
+    if (activeCut) {
+      const dt = t - activeCut.start;
+      const dur = Math.max(0.2, activeCut.end - activeCut.start);
+      let op = 1.0;
+      if (dt < 0.14) op = dt / 0.14;
+      else if (activeCut.end - t < 0.14) op = (activeCut.end - t) / 0.14;
+      cutLayer.style.opacity = clamp01(op).toFixed(3);
+      cutLayer.innerHTML = renderCutawaySvg(activeCut, dt, dur);
+    } else {
+      cutLayer.style.opacity = "0";
+      cutLayer.innerHTML = "";
+    }
+
+    // 1. Concept card (hidden during full-screen cutaway)
     const cardSlot = document.getElementById("card-slot");
     let activeCard = null;
-    for (const c of (PLAN.cards || [])) {
-      if (t >= c.start && t < c.end) { activeCard = c; break; }
+    if (!activeCut) {
+      for (const c of (PLAN.cards || [])) {
+        if (t >= c.start && t < c.end) { activeCard = c; break; }
+      }
     }
     if (!activeCard) {
       cardSlot.style.opacity = "0";
