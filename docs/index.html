@@ -384,7 +384,7 @@ th button{
       <div class="card white top-lapis" data-cat="desktop">
         <span class="badge-num">02</span>
         <h3>桌面版存取 Muse</h3>
-        <p style="margin:0;color:var(--tea);font-size:.94rem">macOS 從官網下載桌面 App；Windows 免找安裝檔，直接用瀏覽器開 <code>muse.ai</code> 網頁版。</p>
+        <p style="margin:0;color:var(--tea);font-size:.94rem">macOS 從官網下載桌面 App；Windows 可從 Microsoft Store 下載官方 <strong>Muse from Meta</strong> 桌面 App，也可直接開 <code>muse.ai</code> 網頁版。</p>
         <button type="button" class="btn-chip" data-jump-to="4">看第 5 頁詳細步驟</button>
       </div>
       <div class="card white top-wisteria" data-cat="action mobile desktop">
@@ -441,10 +441,10 @@ th button{
   <section class="slide" data-slide="5" data-section="維持注意" data-interaction="toggle_compare" aria-labelledby="title-5" hidden>
     <span class="kicker">步驟 2 · 桌面版（電腦端）詳細使用方式</span>
     <h1 id="title-5" tabindex="-1">電腦版怎麼使用 <span class="hl">Muse</span>？</h1>
-    <p class="lead">macOS 與 Windows 的取得方式不同，請切換下方頁籤查看你的電腦該怎麼開始：</p>
+    <p class="lead">macOS 與 Windows 皆已推出官方桌面版 App，同時也都支援瀏覽器網頁版，請切換下方頁籤查看你的電腦該怎麼開始：</p>
     <div class="tab-bar" role="group" aria-label="切換電腦作業系統">
       <button type="button" class="desk-tab is-selected" data-target="macos" aria-pressed="true">macOS（Mac 電腦）下載安裝</button>
-      <button type="button" class="desk-tab" data-target="windows" aria-pressed="false">Windows 電腦（免安裝網頁版）</button>
+      <button type="button" class="desk-tab" data-target="windows" aria-pressed="false">Windows 電腦（桌面 App / 網頁版）</button>
     </div>
     <div class="panel" id="panel-macos">
       <h2>macOS：下載官方專屬桌面版 App</h2>
@@ -457,17 +457,17 @@ th button{
       </ol>
     </div>
     <div class="panel" id="panel-windows" hidden>
-      <h2>Windows：直接開啟瀏覽器網頁版（無需尋找 .exe 安裝檔）</h2>
+      <h2>Windows：從 Microsoft Store 下載官方桌面 App（亦支援網頁版）</h2>
       <ol>
-        <li><strong>先破除迷思</strong>：Meta Muse 目前在 Windows 平台<strong>沒有推出獨立的原生桌面應用程式（沒有官方 .exe）</strong>，請勿在不明下載站下載偽冒安裝程式以免中毒。</li>
-        <li><strong>直接開瀏覽器使用</strong>：打開 Chrome、Edge 或其他現代瀏覽器，前往 <a href="https://muse.ai/join" target="_blank" rel="noopener"><strong>https://muse.ai/join</strong></a>（或 <code>https://muse.ai</code>）。</li>
-        <li><strong>登入 Meta 帳號</strong>：登入你的 Meta 帳號，即可直接進入完整的 Muse 網頁版工作介面。</li>
-        <li><strong>選配官方 Chrome 擴充功能</strong>：若常在瀏覽器工作，可從官網引導加裝官方 Chrome 擴充功能，隨時側邊呼叫 Muse。</li>
-        <li><strong>功能 100% 完整</strong>：因為 <code>video2shortkit</code> 是在 Muse 的<strong>雲端 Linux 沙盒</strong>裡安裝與執行，所以 Windows 用戶不需要自己裝 Python、FFmpeg 或 Git，在網頁版上傳影片、貼上 repo 連結，一樣能產出 1080×1920 MP4 成片並直接下載回電腦！</li>
+        <li><strong>確認系統需求</strong>：支援 <strong>Windows 11</strong> 及 <strong>Windows 10（組建 19041.0 或更新版本）</strong>，相容 x64 與 ARM64 處理器。</li>
+        <li><strong>前往官方商店下載</strong>：打開 Windows 內建的 <strong>Microsoft Store（微軟應用商店）</strong> 搜尋 <strong><code>Muse from Meta</code></strong>，或透過 <a href="https://muse.ai/join" target="_blank" rel="noopener"><strong>https://muse.ai/join</strong></a> 引導下載安裝。</li>
+        <li><strong>認明官方發布者（防誤載）</strong>：下載前務必確認發布者為 <strong>Meta（<code>Meta Platforms, Inc.</code>）</strong>，請勿在不明第三方下載站安裝偽冒的 <code>.exe</code> 檔案以免中毒。</li>
+        <li><strong>登入 Meta 帳號並開始使用</strong>：安裝後開啟 App 並登入與手機相同的 <strong>Meta 帳號</strong>（對話紀錄與符元額度會跨裝置自動同步），可直接在桌面拖放影片檔並在背景持續追蹤任務。</li>
+        <li><strong>不想安裝也能用網頁版</strong>：若公司電腦受限無法安裝軟體，一樣能直接用 Chrome／Edge 開啟 <a href="https://muse.ai/join" target="_blank" rel="noopener"><strong>https://muse.ai/join</strong></a>（或 <code>https://muse.ai</code>）使用完整網頁版。因為 <code>video2shortkit</code> 是在 Muse 的<strong>雲端 Linux 沙盒</strong>執行，無論用桌面 App 或網頁版，都免在本機裝 Python、FFmpeg 或 Git！</li>
       </ol>
-      <div class="tip-box"><strong>想讓網頁版像桌面 App？</strong>在 Chrome／Edge 開啟 <code>muse.ai</code> 後，點網址列右側「安裝應用程式」或「加入捷徑」，就能直接釘選在 Windows 工作列一鍵打開！</div>
+      <div class="tip-box"><strong>桌面 App vs 網頁版怎麼選？</strong>日常使用推薦安裝 Microsoft Store 官方桌面 App（支援本機拖放影片與背景執行）；臨時借用或公司電腦不方便安裝時，直接開 Chrome／Edge 進 <code>muse.ai</code> 就能無縫接手！</div>
     </div>
-    <p data-fallback>電腦版摘要：macOS 前往 muse.ai 下載官方桌面版安裝檔並拖入應用程式；Windows 目前無原生桌面程式，直接用 Chrome／Edge 開啟 muse.ai 網頁版（可選配 Chrome 擴充功能），背後同樣執行完整雲端沙盒。</p>
+    <p data-fallback>電腦版摘要：macOS 前往 muse.ai 下載官方桌面版安裝檔並拖入應用程式；Windows 可從 Microsoft Store 搜尋下載「Muse from Meta」官方桌面 App（需 Win 11／Win 10 19041+），亦可直接用 Chrome／Edge 開啟 muse.ai 網頁版，背後同樣執行完整雲端沙盒。</p>
   </section>
 
   <!-- SLIDE 6: Sortable Platform Table -->
@@ -506,14 +506,14 @@ th button{
           </tr>
           <tr>
             <td><strong>Windows</strong></td>
-            <td><span class="tag-info">瀏覽器網頁版</span></td>
-            <td>Chrome／Edge 開啟 <code>muse.ai</code>（無獨立原生 App，可配官方擴充功能）</td>
-            <td>免在本機裝任何環境，網頁上傳影片即可透過雲端沙盒完整產片</td>
+            <td><span class="tag-ok">桌面 App ＋ 網頁</span></td>
+            <td>Microsoft Store 搜尋 <code>Muse from Meta</code>（需 Win 11／Win 10 19041+），亦可開瀏覽器使用</td>
+            <td>桌面版拖放影片檔最順手、支援背景執行；不方便安裝時網頁版同樣走雲端沙盒產片</td>
           </tr>
         </tbody>
       </table>
     </div>
-    <p data-fallback>四大平台均支援登入同一 Meta 帳號並呼叫雲端沙盒執行 video2shortkit：iOS 與 Android 下載 Muse from Meta、macOS 下載桌面 App、Windows 直接使用 muse.ai 網頁版。</p>
+    <p data-fallback>四大平台均支援登入同一 Meta 帳號並呼叫雲端沙盒執行 video2shortkit：iOS 與 Android 下載 Muse from Meta、macOS 官網下載桌面 App、Windows 於 Microsoft Store 下載 Muse from Meta（亦可開 muse.ai 網頁版）。</p>
   </section>
 
   <!-- SLIDE 7: Referral Code EL2XJ5 (Stepper + Copy) -->
@@ -744,7 +744,7 @@ th button{
     <div class="panel" id="muse-step-panel">
       <h3>第 1 步：在 Muse 對話框上傳你的口播影片</h3>
       <ul>
-        <li>打開 Muse（手機 App、macOS 桌面版或 Windows 網頁版皆可），開一個新對話。</li>
+        <li>打開 Muse（手機 App、macOS／Windows 桌面版或網頁版皆可），開一個新對話。</li>
         <li>點選輸入框旁的附件鈕，上傳一段你錄好的口播影片（建議 <strong>30～90 秒、直式拍攝</strong>效果最好；橫式影片工具也會自動幫你裁切置中成 9:16）。</li>
         <li>小建議：錄音時保持室內安靜、眼睛看鏡頭、頭頂留一點空間放上方概念字卡，成品會最像專業創作者！</li>
       </ul>
@@ -768,7 +768,7 @@ th button{
     <p class="lead">點擊下方四個新手最常遇到的情境，馬上查看對應解法：</p>
     <div class="tab-bar" role="group" aria-label="選擇常見問題情境">
       <button type="button" class="qa-btn is-selected" data-qa="0" aria-pressed="true">Q1：預覽圖字卡或字幕遮到人臉？</button>
-      <button type="button" class="qa-btn" data-qa="1" aria-pressed="false">Q2：Windows 真的免裝軟體嗎？</button>
+      <button type="button" class="qa-btn" data-qa="1" aria-pressed="false">Q2：Windows 要裝 App 還是用網頁版？</button>
       <button type="button" class="qa-btn" data-qa="2" aria-pressed="false">Q3：不用任何 AI 也能自己跑嗎？</button>
       <button type="button" class="qa-btn" data-qa="3" aria-pressed="false">Q4：一週後 Repo 轉 Private 還能用嗎？</button>
     </div>
@@ -776,7 +776,7 @@ th button{
       <h3>Q1 解法：用 <code>layout</code> 參數精準調位置，絕不遮臉</h3>
       <p style="margin:0;color:var(--tea)"><code>video2shortkit</code> 已把「<strong>不管字卡或字幕都不能遮到人臉與頭頂</strong>」寫進 <code>AGENTS.md</code> 強制預覽關卡。因為每個人拍攝時臉的高度不同，看到 4 格預覽圖若發現卡片壓到頭髮或字幕靠近下巴，只要直接告訴 Muse：「<strong>請把 <code>layout.card_top</code> 調高到 80，並把 <code>layout.caption_y</code> 下移到 1400，重出預覽給我看</strong>」，確認完全沒擋臉再算整支成片即可！</p>
     </div>
-    <p data-fallback>四題排解摘要：① 字卡或字幕遮臉時，調整 storyboard_plan.json 的 layout.card_top 與 layout.caption_y；② Windows 無獨立 App，直接用瀏覽器開 muse.ai 就能跑完整雲端沙盒；③ 完全不用 AI 也能在本機執行 python3 setup.py 與 python3 run.py your_video.mp4 互動出片；④ GitHub 僅公開一週，趁開放期間 clone 進 Muse 持久化資料夾 ~/tools/video2shortkit 並寫進 MEMORY.md，同時下載 GitHub ZIP 備份，轉 Private 後仍可永久使用。</p>
+    <p data-fallback>四題排解摘要：① 字卡或字幕遮臉時，調整 storyboard_plan.json 的 layout.card_top 與 layout.caption_y；② Windows 已推出官方桌面 App（Microsoft Store 搜尋 Muse from Meta），若不方便安裝也可直接開瀏覽器用 muse.ai 網頁版，皆跑完整雲端沙盒；③ 完全不用 AI 也能在本機執行 python3 setup.py 與 python3 run.py your_video.mp4 互動出片；④ GitHub 僅公開一週，趁開放期間 clone 進 Muse 持久化資料夾 ~/tools/video2shortkit 並寫進 MEMORY.md，同時下載 GitHub ZIP 備份，轉 Private 後仍可永久使用。</p>
   </section>
 
   <!-- SLIDE 12: Closing CTA -->
@@ -809,7 +809,7 @@ th button{
       <button type="button" id="toggle-checklist" aria-expanded="false" aria-controls="final-checklist" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)">展開 5 分鐘上手完整檢核清單 ▾</button>
       <div id="final-checklist" hidden style="margin-top:.8rem;padding:1rem 1.25rem;border-radius:12px;background:rgba(255,255,255,.1);color:#F7F5F1">
         <ol style="margin:0;padding-left:1.3rem;display:grid;gap:.4rem">
-          <li><strong>裝好 Muse</strong>：iOS／Android 認明 <code>Muse from Meta</code>（Meta Platforms, Inc.）；macOS 官網下載桌面版；Windows 直接瀏覽器開 <code>muse.ai</code>。</li>
+          <li><strong>裝好 Muse</strong>：iOS／Android 認明 <code>Muse from Meta</code>（Meta Platforms, Inc.）；macOS 官網下載桌面版；Windows 從 Microsoft Store 下載 <code>Muse from Meta</code>（或開 <code>muse.ai</code> 網頁版）。</li>
           <li><strong>領 10 億符元</strong>：加入後 <strong>48 小時內</strong> 進「設定」輸入推薦碼 <strong><code>EL2XJ5</code></strong>，確認獎勵入帳。</li>
           <li><strong>限時一週先保存工具包</strong>：貼上第 10 頁完整提示詞，讓 Muse 把 <code>video2shortkit</code> clone 進固定資料夾 <code>~/tools/video2shortkit</code> 並寫進長期記憶 <code>MEMORY.md</code>；順手在 GitHub 點 <code>Code → Download ZIP</code> 留一份本機備份。</li>
           <li><strong>把關四道提問</strong>：確認分鏡與放大版概念小卡、背景音樂曲風、叮聲音效音量，以及 4 格預覽完全不遮人臉 → 下載已燒錄字幕的成品 MP4（另附 `.srt` 備份）！</li>
@@ -1007,7 +1007,7 @@ th button{
   const museSteps = [
     {
       h: '第 1 步：在 Muse 對話框上傳你的口播影片',
-      html: '<ul><li>打開 Muse（手機 App、macOS 桌面版或 Windows 網頁版皆可），開一個新對話。</li><li>點選輸入框旁的附件鈕，上傳一段你錄好的口播影片（建議 <strong>30～90 秒、直式拍攝</strong>效果最好；橫式影片工具也會自動幫你裁切置中成 9:16）。</li><li>小建議：錄音時保持室內安靜、眼睛看鏡頭、頭頂留一點空間放上方概念字卡，成品會最像專業創作者！</li></ul>'
+      html: '<ul><li>打開 Muse（手機 App、macOS／Windows 桌面版或網頁版皆可），開一個新對話。</li><li>點選輸入框旁的附件鈕，上傳一段你錄好的口播影片（建議 <strong>30～90 秒、直式拍攝</strong>效果最好；橫式影片工具也會自動幫你裁切置中成 9:16）。</li><li>小建議：錄音時保持室內安靜、眼睛看鏡頭、頭頂留一點空間放上方概念字卡，成品會最像專業創作者！</li></ul>'
     },
     {
       h: '第 2 步：貼上「永久保存＋自動產片」完整指令',
@@ -1043,8 +1043,8 @@ th button{
       p: '<code>video2shortkit</code> 已把「<strong>不管字卡或字幕都不能遮到人臉與頭頂</strong>」寫進 <code>AGENTS.md</code> 強制預覽關卡。因為每個人拍攝時臉的高度不同，看到 4 格預覽圖若發現卡片壓到頭髮或字幕靠近下巴，只要直接告訴 Muse：「<strong>請把 <code>layout.card_top</code> 調高到 80，並把 <code>layout.caption_y</code> 下移到 1400，重出預覽給我看</strong>」，確認完全沒擋臉再算整支成片即可！'
     },
     {
-      h: 'Q2 解法：Windows 真的免裝任何軟體，直接開瀏覽器就能跑',
-      p: 'Meta Muse 目前沒有 Windows 原生安裝檔。只要打開 Chrome 或 Edge 到 <a href="https://muse.ai/join" target="_blank" rel="noopener"><strong>https://muse.ai/join</strong></a> 登入就能用完整網頁版（也可加裝官方 Chrome 擴充功能）。因為程式都在 Muse 雲端沙盒裡執行，Windows 用戶完全不用自己裝 Python、Git 或 FFmpeg，上傳影片一樣能直接下載成品 MP4！'
+      h: 'Q2 解法：Windows 已有官方桌面 App，也可直接開瀏覽器網頁版',
+      p: 'Meta Muse 已正式推出 Windows 桌面版！直接打開 <strong>Microsoft Store（微軟應用商店）</strong>搜尋 <strong><code>Muse from Meta</code></strong>（認明 Meta 官方發布，支援 Windows 11／Windows 10 19041+）即可免費下載安裝，拖放影片檔與背景追蹤進度最順手。若公司電腦不方便安裝軟體，也一樣能用 Chrome 或 Edge 到 <a href="https://muse.ai/join" target="_blank" rel="noopener"><strong>https://muse.ai/join</strong></a> 登入使用完整網頁版；因為程式都在 Muse 雲端沙盒裡執行，完全不用自己裝 Python、Git 或 FFmpeg！'
     },
     {
       h: 'Q3 解法：就算完全沒用過 AI，也能在本機直接互動產片',
