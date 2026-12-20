@@ -348,4 +348,5 @@ output/*
 assets/fonts/*.ttf
 assets/fonts/*.otf
 assets/fonts/*.woff2
+assets/fonts/OFL.txt
 assets/models/
