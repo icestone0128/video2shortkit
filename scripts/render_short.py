@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
@@ -27,7 +28,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from ffmpeg_utils import get_ffmpeg, measure_lufs, probe_media
+from ffmpeg_utils import count_video_frames, get_ffmpeg, measure_lufs, probe_media
 from fetch_font import ensure_font
 
 FPS = 30
@@ -38,6 +39,32 @@ def run_cmd(cmd: list[str], capture: bool = False):
     if capture:
         return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True)
     subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+
+
+def save_overlay_png(shot: bytes, dst: Path) -> None:
+    """Save a browser screenshot as RGBA, whatever Chromium chose.
+
+    Chromium writes a fully opaque frame as RGB and every other frame as RGBA. FFmpeg rebuilds
+    its filter graph when the pixel format changes inside a PNG sequence and loses the frames
+    in flight, so the short stutters each time a full-screen cutaway finishes fading in.
+    """
+    img = Image.open(io.BytesIO(shot))
+    if img.mode == "RGBA":
+        dst.write_bytes(shot)
+    else:
+        img.convert("RGBA").save(dst)
+
+
+def require_all_frames(mp4: Path, dur: float) -> int:
+    """Stop when the finished MP4 holds fewer frames than its length needs."""
+    want = int(round(dur * FPS))
+    got = count_video_frames(mp4)
+    if got < want - 1:
+        raise SystemExit(
+            f"[error] {mp4} has {got} frames but {dur:.2f}s at {FPS} fps needs {want}: "
+            f"{want - got} frames are missing and the picture will stutter. Do not deliver this file."
+        )
+    return got
 
 
 def write_srt(beats: list, out_srt: Path) -> None:
@@ -690,7 +717,7 @@ def render_overlay_sequence(total_frames: int, plan: dict, work_dir: Path, rende
                 png = cache.get(key)
                 if png is None:
                     png = cache_dir / f"{key}.png"
-                    page.screenshot(path=str(png), omit_background=True)
+                    save_overlay_png(page.screenshot(omit_background=True), png)
                     cache[key] = png
                     unique += 1
                 os.link(png, ov_dir / f"frame_{f:05d}.png")
@@ -793,8 +820,9 @@ def render_short(
 
     out_srt = out_mp4.with_suffix(".srt")
     write_srt(plan.get("beats") or [], out_srt)
+    frames = require_all_frames(out_mp4, dur)
     stats = measure_lufs(out_mp4)
-    print(f"[done] MP4: {out_mp4} ({dur:.2f}s, {stats['lufs']:.1f} LUFS, TP {stats['true_peak']:.1f} dBFS)")
+    print(f"[done] MP4: {out_mp4} ({dur:.2f}s, {frames} frames, {stats['lufs']:.1f} LUFS, TP {stats['true_peak']:.1f} dBFS)")
     print(f"[done] SRT: {out_srt}")
 
 

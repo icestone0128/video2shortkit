@@ -33,7 +33,7 @@
    - **AI 必先自檢 4 格預覽圖與開頭音軌**：確認「上方字卡未壓到頭頂、下方字幕未擋住下巴或人臉、封面大標題與橫條未超出外框、去背人像 PiP 頭頂完整無缺角」；若有遮擋，調整 `layout.card_top`、`layout.caption_y` 或於該鏡頭啟用 `shots[].blur_inset: true` 重產預覽；若從中段裁切開頭夾進前句殘音，量測開頭音軌靜音氣口並設定 `head_mute` 消音（詳見 `GOTCHAS.md`），確認無誤後才算整支成片。
 6. **正式算圖與交付**：
    - 執行 `scripts/render_short.py work/<任務名>/cut.mp4 --plan work/<任務名>/storyboard_plan.json --out output/<任務名>.mp4`。
-   - 確認輸出 `output/<任務名>.mp4`（1080×1920 H.264 `yuv420p`、AAC 雙聲道、約 -14 LUFS）與同步字幕 `output/<任務名>.srt` 皆存在且無報錯後交付。
+   - 確認輸出 `output/<任務名>.mp4`（1080×1920 H.264 `yuv420p`、AAC 雙聲道、約 -14 LUFS）與同步字幕 `output/<任務名>.srt` 皆存在且無報錯後交付。出現 `[error] … frames are missing` 代表成片掉格，不可交付（原因見 `GOTCHAS.md` 第 10 節）。
 
 ## 專案目錄說明
 

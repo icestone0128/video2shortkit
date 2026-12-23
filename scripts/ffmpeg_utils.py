@@ -93,6 +93,18 @@ def probe_media(path: str | Path) -> Dict[str, object]:
     return {"duration": duration, "width": width, "height": height, "fps": fps, "has_audio": has_audio}
 
 
+def count_video_frames(path: str | Path) -> int:
+    """Count the frames stored in the first video stream (works without ffprobe)."""
+    r = subprocess.run(
+        [get_ffmpeg(), "-nostdin", "-i", str(path), "-map", "0:v:0", "-c", "copy", "-f", "null", "-"],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
+    )
+    found = re.findall(r"frame=\s*(\d+)", r.stderr)
+    if r.returncode != 0 or not found:
+        raise RuntimeError(f"Cannot count the frames of {path}")
+    return int(found[-1])
+
+
 def measure_lufs(path: str | Path) -> Dict[str, float]:
     """Measure integrated LUFS and true peak dBFS using ffmpeg ebur128."""
     ffmpeg = get_ffmpeg()
