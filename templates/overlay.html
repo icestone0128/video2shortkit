@@ -50,18 +50,18 @@
   .concept-card {
     width: 100%;
     min-height: 256px;
-    background: rgba(247, 245, 241, 0.97);
-    border: 2px solid #E5E1D9;
-    border-top: 10px solid #B7591B;
+    background: rgba(248, 245, 240, 0.97);
+    border: 2px solid #E6DFD5;
+    border-top: 10px solid #964B23;
     border-radius: 20px;
     padding: 26px 32px;
     display: flex;
     align-items: center;
     gap: 26px;
-    box-shadow: 0 12px 32px rgba(51, 37, 29, 0.26);
+    box-shadow: 0 12px 32px rgba(46, 32, 25, 0.26);
   }
-  .concept-card.tone-rouge { border-top-color: #9F3E4B; }
-  .concept-card.tone-sprout { border-top-color: #4B8323; }
+  .concept-card.tone-rouge { border-top-color: #B53342; }
+  .concept-card.tone-sprout { border-top-color: #3D7A2A; }
   .card-icon {
     flex: 0 0 156px;
     height: 156px;
@@ -89,28 +89,28 @@
     align-items: center;
     padding: 6px 18px;
     border-radius: 999px;
-    background: #B7591B;
+    background: #964B23;
     color: #FFFFFF;
     font-size: 28px;
     font-weight: 800;
     letter-spacing: 0.04em;
   }
-  .pill.tone-rouge { background: #FFEAEB; color: #923945; }
-  .pill.tone-sprout { background: #E8F5E1; color: #3B6919; }
+  .pill.tone-rouge { background: #FDE8EB; color: #942634; }
+  .pill.tone-sprout { background: #E6F4E2; color: #2E611E; }
   .step-num {
     font-size: 26px;
     font-weight: 800;
-    color: #6B5F55;
+    color: #695C53;
     letter-spacing: 0.06em;
   }
   .card-title {
-    color: #2B2420;
+    color: #29201B;
     font-size: 50px;
     font-weight: 900;
     line-height: 1.22;
   }
   .card-sub {
-    color: #6B5F55;
+    color: #695C53;
     font-size: 32px;
     font-weight: 600;
     line-height: 1.3;
@@ -126,15 +126,15 @@
     padding: 8px 18px;
     border-radius: 14px;
     background: #FFFFFF;
-    border: 2.5px solid #E5E1D9;
-    color: #6B5F55;
+    border: 2.5px solid #E6DFD5;
+    color: #695C53;
     font-size: 30px;
     font-weight: 800;
     opacity: 0.35;
   }
-  .chip.active-brand { opacity: 1; background: #FFEBDF; border-color: #B7591B; color: #8E420B; }
-  .chip.active-ok    { opacity: 1; background: #E8F5E1; border-color: #4B8323; color: #3B6919; }
-  .chip.active-bad   { opacity: 1; background: #FFEAEB; border-color: #9F3E4B; color: #923945; }
+  .chip.active-brand { opacity: 1; background: #F9EAE0; border-color: #964B23; color: #783918; }
+  .chip.active-ok    { opacity: 1; background: #E6F4E2; border-color: #3D7A2A; color: #2E611E; }
+  .chip.active-bad   { opacity: 1; background: #FDE8EB; border-color: #B53342; color: #942634; }
 
   #caption-wrap {
     position: absolute;
@@ -148,10 +148,10 @@
     z-index: 6;
   }
   #caption-box {
-    background: rgba(51, 37, 29, 0.86);
+    background: rgba(46, 32, 25, 0.86);
     border-radius: 16px;
     padding: 14px 26px;
-    box-shadow: 0 6px 20px rgba(51, 37, 29, 0.28);
+    box-shadow: 0 6px 20px rgba(46, 32, 25, 0.28);
     white-space: nowrap;
   }
   #caption-text {
@@ -164,14 +164,14 @@
     letter-spacing: 0.02em;
   }
   #caption-box.emphasis {
-    background: rgba(51, 37, 29, 0.92);
-    border: 2px solid rgba(249, 196, 66, 0.55);
+    background: rgba(46, 32, 25, 0.92);
+    border: 2px solid rgba(245, 190, 59, 0.55);
   }
   #caption-box.emphasis #caption-text {
     font-size: 68px;
-    color: #F9C442;
+    color: #F5BE3B;
   }
-  .kw { color: #F9C442; }
+  .kw { color: #F5BE3B; }
 </style>
 </head>
 <body>
@@ -188,14 +188,14 @@
   let PLAN = { cards: [], beats: [], publish_mode: "private" };
 
   const ICONS = {
-    question: `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><rect x="12" y="14" width="96" height="92" rx="18" fill="#FFEBDF" stroke="#B7591B" stroke-width="4"/><circle cx="60" cy="54" r="24" fill="#B7591B"/><text x="60" y="65" text-anchor="middle" fill="#FFFFFF" font-size="34" font-weight="900">?</text><rect x="28" y="88" width="64" height="8" rx="4" fill="#F9C442"/></svg>`,
-    bubble:   `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><rect x="8" y="14" width="62" height="42" rx="12" fill="#FFFFFF" stroke="#2B2420" stroke-width="3.5"/><line x1="20" y1="30" x2="58" y2="30" stroke="#6B5F55" stroke-width="4" stroke-linecap="round"/><rect x="46" y="60" width="66" height="46" rx="12" fill="#FFEAEB" stroke="#9F3E4B" stroke-width="3.5"/><text x="79" y="92" text-anchor="middle" fill="#923945" font-size="26" font-weight="900">? ? ?</text></svg>`,
-    layers:   `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="50" fill="#FFFFFF" stroke="#E5E1D9" stroke-width="4" stroke-dasharray="8 6"/><circle cx="60" cy="64" r="28" fill="#B7591B"/><text x="60" y="71" text-anchor="middle" fill="#F9C442" font-size="20" font-weight="900">核心</text></svg>`,
-    checklist:`<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><rect x="14" y="14" width="92" height="28" rx="8" fill="#E8F5E1" stroke="#4B8323" stroke-width="3"/><text x="60" y="34" text-anchor="middle" fill="#3B6919" font-size="16" font-weight="900">✓ 關鍵步驟</text><line x1="60" y1="44" x2="60" y2="68" stroke="#B7591B" stroke-width="4"/><polygon points="50,64 70,64 60,78" fill="#B7591B"/><rect x="14" y="82" width="92" height="28" rx="8" fill="#B7591B"/><text x="60" y="102" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="900">清晰結論</text></svg>`,
-    network:  `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><line x1="60" y1="30" x2="24" y2="88" stroke="#B7591B" stroke-width="4" stroke-linecap="round"/><line x1="60" y1="30" x2="60" y2="90" stroke="#B7591B" stroke-width="4" stroke-linecap="round"/><line x1="60" y1="30" x2="96" y2="88" stroke="#B7591B" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="24" r="15" fill="#B7591B"/><circle cx="60" cy="24" r="6" fill="#F7F5F1"/><polygon points="24,74 10,100 38,100" fill="#F9C442" stroke="#2B2420" stroke-width="3"/><polygon points="60,76 46,102 74,102" fill="#F9C442" stroke="#2B2420" stroke-width="3"/><polygon points="96,74 82,100 110,100" fill="#F9C442" stroke="#2B2420" stroke-width="3"/></svg>`,
-    alert:    `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><circle cx="28" cy="38" r="16" fill="#FFFFFF" stroke="#6B5F55" stroke-width="3.5"/><circle cx="92" cy="38" r="16" fill="#FFFFFF" stroke="#6B5F55" stroke-width="3.5"/><line x1="48" y1="38" x2="72" y2="38" stroke="#9F3E4B" stroke-width="4" stroke-dasharray="5 5"/><text x="60" y="46" text-anchor="middle" fill="#9F3E4B" font-size="24" font-weight="900">✗</text><rect x="16" y="72" width="88" height="32" rx="10" fill="#FFEAEB" stroke="#9F3E4B" stroke-width="3"/><text x="60" y="94" text-anchor="middle" fill="#923945" font-size="18" font-weight="900">常見誤區</text></svg>`,
-    spark:    `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><rect x="14" y="14" width="92" height="92" rx="18" fill="#FEF1D0" stroke="#B7591B" stroke-width="3.5"/><polygon points="60,26 68,50 92,58 68,66 60,90 52,66 28,58 52,50" fill="#B7591B"/></svg>`,
-    summary:  `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><rect x="14" y="14" width="92" height="92" rx="18" fill="#33251D"/><circle cx="60" cy="50" r="20" fill="#F9C442"/><text x="60" y="59" text-anchor="middle" fill="#2B2420" font-size="28" font-weight="900">!</text><text x="60" y="92" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="900">重點總結</text></svg>`,
+    question: `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><rect x="12" y="14" width="96" height="92" rx="18" fill="#F9EAE0" stroke="#964B23" stroke-width="4"/><circle cx="60" cy="54" r="24" fill="#964B23"/><text x="60" y="65" text-anchor="middle" fill="#FFFFFF" font-size="34" font-weight="900">?</text><rect x="28" y="88" width="64" height="8" rx="4" fill="#F5BE3B"/></svg>`,
+    bubble:   `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><rect x="8" y="14" width="62" height="42" rx="12" fill="#FFFFFF" stroke="#29201B" stroke-width="3.5"/><line x1="20" y1="30" x2="58" y2="30" stroke="#695C53" stroke-width="4" stroke-linecap="round"/><rect x="46" y="60" width="66" height="46" rx="12" fill="#FDE8EB" stroke="#B53342" stroke-width="3.5"/><text x="79" y="92" text-anchor="middle" fill="#942634" font-size="26" font-weight="900">? ? ?</text></svg>`,
+    layers:   `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="50" fill="#FFFFFF" stroke="#E6DFD5" stroke-width="4" stroke-dasharray="8 6"/><circle cx="60" cy="64" r="28" fill="#964B23"/><text x="60" y="71" text-anchor="middle" fill="#F5BE3B" font-size="20" font-weight="900">核心</text></svg>`,
+    checklist:`<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><rect x="14" y="14" width="92" height="28" rx="8" fill="#E6F4E2" stroke="#3D7A2A" stroke-width="3"/><text x="60" y="34" text-anchor="middle" fill="#2E611E" font-size="16" font-weight="900">✓ 關鍵步驟</text><line x1="60" y1="44" x2="60" y2="68" stroke="#964B23" stroke-width="4"/><polygon points="50,64 70,64 60,78" fill="#964B23"/><rect x="14" y="82" width="92" height="28" rx="8" fill="#964B23"/><text x="60" y="102" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="900">清晰結論</text></svg>`,
+    network:  `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><line x1="60" y1="30" x2="24" y2="88" stroke="#964B23" stroke-width="4" stroke-linecap="round"/><line x1="60" y1="30" x2="60" y2="90" stroke="#964B23" stroke-width="4" stroke-linecap="round"/><line x1="60" y1="30" x2="96" y2="88" stroke="#964B23" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="24" r="15" fill="#964B23"/><circle cx="60" cy="24" r="6" fill="#F8F5F0"/><polygon points="24,74 10,100 38,100" fill="#F5BE3B" stroke="#29201B" stroke-width="3"/><polygon points="60,76 46,102 74,102" fill="#F5BE3B" stroke="#29201B" stroke-width="3"/><polygon points="96,74 82,100 110,100" fill="#F5BE3B" stroke="#29201B" stroke-width="3"/></svg>`,
+    alert:    `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><circle cx="28" cy="38" r="16" fill="#FFFFFF" stroke="#695C53" stroke-width="3.5"/><circle cx="92" cy="38" r="16" fill="#FFFFFF" stroke="#695C53" stroke-width="3.5"/><line x1="48" y1="38" x2="72" y2="38" stroke="#B53342" stroke-width="4" stroke-dasharray="5 5"/><text x="60" y="46" text-anchor="middle" fill="#B53342" font-size="24" font-weight="900">✗</text><rect x="16" y="72" width="88" height="32" rx="10" fill="#FDE8EB" stroke="#B53342" stroke-width="3"/><text x="60" y="94" text-anchor="middle" fill="#942634" font-size="18" font-weight="900">常見誤區</text></svg>`,
+    spark:    `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><rect x="14" y="14" width="92" height="92" rx="18" fill="#FEF2D2" stroke="#964B23" stroke-width="3.5"/><polygon points="60,26 68,50 92,58 68,66 60,90 52,66 28,58 52,50" fill="#964B23"/></svg>`,
+    summary:  `<svg width="120" height="120" viewBox="0 0 120 120" fill="none"><rect x="14" y="14" width="92" height="92" rx="18" fill="#2E2019"/><circle cx="60" cy="50" r="20" fill="#F5BE3B"/><text x="60" y="59" text-anchor="middle" fill="#29201B" font-size="28" font-weight="900">!</text><text x="60" y="92" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="900">重點總結</text></svg>`,
   };
 
   function esc(s) {
@@ -235,20 +235,20 @@
 
   function renderCutawaySvg(cut, dt, dur, tGlobal) {
     const dark = cut.theme === "roast";
-    const bg = dark ? "#33251D" : "#F7F5F1";
-    const cardBg = dark ? "#3E2E24" : "#FFFFFF";
-    const border = dark ? "#5C473B" : "#E5E1D9";
-    const ink = dark ? "#F7F5F1" : "#2B2420";
-    const tea = dark ? "#D5C8BC" : "#6B5F55";
-    const dotColor = dark ? "rgba(249,196,66,0.14)" : "rgba(183,89,27,0.14)";
-    const kickerBg = dark ? "rgba(249,196,66,0.22)" : "#FFEBDF";
-    const kickerFg = dark ? "#F9C442" : "#8E420B";
+    const bg = dark ? "#2E2019" : "#F8F5F0";
+    const cardBg = dark ? "#3B2920" : "#FFFFFF";
+    const border = dark ? "#5C473B" : "#E6DFD5";
+    const ink = dark ? "#F8F5F0" : "#29201B";
+    const tea = dark ? "#D5C8BC" : "#695C53";
+    const dotColor = dark ? "rgba(245, 190, 59,0.14)" : "rgba(150, 75, 35,0.14)";
+    const kickerBg = dark ? "rgba(245, 190, 59,0.22)" : "#F9EAE0";
+    const kickerFg = dark ? "#F5BE3B" : "#783918";
     const anim = cut.anim || "flow";
     const items = Array.isArray(cut.items) ? cut.items : [];
     const pHeader = easeOutCubic(dt / 0.34);
     const pMarker = easeOutCubic((dt - 0.16) / 0.42);
     const headerDy = (1 - pHeader) * 30;
-    const catColors = ["#00847E", "#23588A", "#7860A0", "#7B406B"];
+    const catColors = ["#4E79A7", "#F28E2B", "#B07AA1", "#76B7B2", "#79706E", "#FF9DA7", "#7570B3", "#9C755F"];
     const totalDur = Math.max(1, Number(PLAN.duration || 60));
     const progW = clamp01(tGlobal / totalDur) * 1080;
     const dashShift = -(dt * 68);
@@ -257,7 +257,7 @@
     // Animated sound-wave bars in top-right badge
     const waveBars = [0, 1, 2, 3].map(i => {
       const h = 10 + 18 * Math.abs(Math.sin(dt * 7.5 + i * 1.1));
-      return `<rect x="${936 + i * 11}" y="${(239 - h / 2).toFixed(1)}" width="6" height="${h.toFixed(1)}" rx="3" fill="${dark ? "#F9C442" : "#B7591B"}"/>`;
+      return `<rect x="${936 + i * 11}" y="${(239 - h / 2).toFixed(1)}" width="6" height="${h.toFixed(1)}" rx="3" fill="${dark ? "#F5BE3B" : "#964B23"}"/>`;
     }).join("");
 
     let bodySvg = "";
@@ -270,28 +270,28 @@
       const pStamp = easeOutBack((dt - 0.85) / 0.32);
       bodySvg = `
         <g opacity="${clamp01(pL).toFixed(3)}" transform="translate(0,${((1 - pL) * 34).toFixed(1)})">
-          <rect x="78" y="546" width="924" height="252" rx="28" fill="${dark ? "#4A2A2D" : "#FFEAEB"}" stroke="#9F3E4B" stroke-width="4"/>
-          <rect x="78" y="546" width="20" height="252" rx="6" fill="#9F3E4B"/>
-          <circle cx="170" cy="672" r="46" fill="#9F3E4B"/>
+          <rect x="78" y="546" width="924" height="252" rx="28" fill="${dark ? "#4A2A2D" : "#FDE8EB"}" stroke="#B53342" stroke-width="4"/>
+          <rect x="78" y="546" width="20" height="252" rx="6" fill="#B53342"/>
+          <circle cx="170" cy="672" r="46" fill="#B53342"/>
           <text x="170" y="691" text-anchor="middle" fill="#FFFFFF" font-size="52" font-weight="900">✗</text>
-          <text x="248" y="640" fill="${dark ? "#FFB8BE" : "#923945"}" font-size="46" font-weight="900">${esc(left.label || "")}</text>
+          <text x="248" y="640" fill="${dark ? "#FFB8BE" : "#942634"}" font-size="46" font-weight="900">${esc(left.label || "")}</text>
           <text x="248" y="712" fill="${ink}" font-size="34" font-weight="600">${esc(left.desc || "")}</text>
         </g>
         <g opacity="${pVs.toFixed(3)}">
-          <line x1="540" y1="810" x2="540" y2="${(810 + 54 * pVs).toFixed(1)}" stroke="#B7591B" stroke-width="8" stroke-dasharray="14 10" stroke-dashoffset="${dashShift.toFixed(1)}" stroke-linecap="round"/>
-          <circle cx="540" cy="842" r="24" fill="#F9C442" stroke="#B7591B" stroke-width="4"/>
-          <text x="540" y="851" text-anchor="middle" fill="#2B2420" font-size="22" font-weight="900">VS</text>
+          <line x1="540" y1="810" x2="540" y2="${(810 + 54 * pVs).toFixed(1)}" stroke="#964B23" stroke-width="8" stroke-dasharray="14 10" stroke-dashoffset="${dashShift.toFixed(1)}" stroke-linecap="round"/>
+          <circle cx="540" cy="842" r="24" fill="#F5BE3B" stroke="#964B23" stroke-width="4"/>
+          <text x="540" y="851" text-anchor="middle" fill="#29201B" font-size="22" font-weight="900">VS</text>
         </g>
         <g opacity="${clamp01(pR).toFixed(3)}" transform="translate(0,${((1 - pR) * 34).toFixed(1)})">
-          <rect x="78" y="882" width="924" height="278" rx="28" fill="${dark ? "#263B1E" : "#E8F5E1"}" stroke="#4B8323" stroke-width="5"/>
-          <rect x="78" y="882" width="20" height="278" rx="6" fill="#4B8323"/>
-          <circle cx="170" cy="1021" r="${(48 + pulse * 4).toFixed(1)}" fill="none" stroke="#4B8323" stroke-width="3" opacity="0.45"/>
-          <circle cx="170" cy="1021" r="46" fill="#4B8323"/>
+          <rect x="78" y="882" width="924" height="278" rx="28" fill="${dark ? "#263B1E" : "#E6F4E2"}" stroke="#3D7A2A" stroke-width="5"/>
+          <rect x="78" y="882" width="20" height="278" rx="6" fill="#3D7A2A"/>
+          <circle cx="170" cy="1021" r="${(48 + pulse * 4).toFixed(1)}" fill="none" stroke="#3D7A2A" stroke-width="3" opacity="0.45"/>
+          <circle cx="170" cy="1021" r="46" fill="#3D7A2A"/>
           <text x="170" y="1040" text-anchor="middle" fill="#FFFFFF" font-size="50" font-weight="900">✓</text>
-          <text x="248" y="982" fill="${dark ? "#B5E89B" : "#3B6919"}" font-size="48" font-weight="900">${esc(right.label || "")}</text>
+          <text x="248" y="982" fill="${dark ? "#B5E89B" : "#2E611E"}" font-size="48" font-weight="900">${esc(right.label || "")}</text>
           <text x="248" y="1056" fill="${ink}" font-size="35" font-weight="700">${esc(right.desc || "")}</text>
           <g opacity="${clamp01(pStamp).toFixed(3)}" transform="translate(888,938) rotate(-8) scale(${(0.7 + 0.3 * pStamp).toFixed(3)})">
-            <rect x="-78" y="-26" width="156" height="52" rx="14" fill="#4B8323"/>
+            <rect x="-78" y="-26" width="156" height="52" rx="14" fill="#3D7A2A"/>
             <text x="0" y="10" text-anchor="middle" fill="#FFFFFF" font-size="28" font-weight="900">關鍵解方</text>
           </g>
         </g>`;
@@ -329,8 +329,8 @@
         ${lines}
         ${nodes}
         <g opacity="${clamp01(pHub).toFixed(3)}" transform="translate(${cx},${cy}) scale(${(0.65 + 0.35 * pHub).toFixed(3)})">
-          <circle cx="0" cy="0" r="${(132 + pulse * 14).toFixed(1)}" fill="none" stroke="#F9C442" stroke-width="4" opacity="${(0.55 - pulse * 0.35).toFixed(2)}"/>
-          <circle cx="0" cy="0" r="116" fill="#B7591B" stroke="#F9C442" stroke-width="8"/>
+          <circle cx="0" cy="0" r="${(132 + pulse * 14).toFixed(1)}" fill="none" stroke="#F5BE3B" stroke-width="4" opacity="${(0.55 - pulse * 0.35).toFixed(2)}"/>
+          <circle cx="0" cy="0" r="116" fill="#964B23" stroke="#F5BE3B" stroke-width="8"/>
           <text x="0" y="14" text-anchor="middle" fill="#FFFFFF" font-size="40" font-weight="900">${esc(hub)}</text>
         </g>`;
     } else if (anim === "bars") {
@@ -342,11 +342,11 @@
         const val = Number(it.value || 80);
         const barW = Math.max(28, (val / maxVal) * 700 * p);
         const isTop = val === maxVal;
-        const fill = isTop ? "#B7591B" : catColors[idx % catColors.length];
+        const fill = isTop ? "#964B23" : catColors[idx % catColors.length];
         bodySvg += `
           <g opacity="${clamp01(p * 1.4).toFixed(3)}">
             <text x="92" y="${y}" fill="${ink}" font-size="38" font-weight="900">${esc(it.label || "")}</text>
-            <text x="988" y="${y}" text-anchor="end" fill="${isTop ? (dark ? "#F9C442" : "#B7591B") : tea}" font-size="40" font-weight="900">${Math.round(val * p)}${esc(it.unit || "%")}</text>
+            <text x="988" y="${y}" text-anchor="end" fill="${isTop ? (dark ? "#F5BE3B" : "#964B23") : tea}" font-size="40" font-weight="900">${Math.round(val * p)}${esc(it.unit || "%")}</text>
             <rect x="92" y="${y + 20}" width="896" height="48" rx="24" fill="${border}"/>
             <rect x="92" y="${y + 20}" width="${barW.toFixed(1)}" height="48" rx="24" fill="${fill}"/>
           </g>`;
@@ -360,8 +360,8 @@
         const y = startY + idx * (stepH + gap);
         const pBox = easeOutBack((dt - (0.12 + idx * 0.24)) / 0.44);
         const isLast = idx === list.length - 1;
-        const accent = isLast ? "#B7591B" : catColors[idx % catColors.length];
-        const boxFill = isLast ? (dark ? "#542C12" : "#FFEBDF") : cardBg;
+        const accent = isLast ? "#964B23" : catColors[idx % catColors.length];
+        const boxFill = isLast ? (dark ? "#542C12" : "#F9EAE0") : cardBg;
         bodySvg += `
           <g opacity="${clamp01(pBox).toFixed(3)}" transform="translate(0,${((1 - pBox) * 28).toFixed(1)})">
             <rect x="82" y="${y}" width="916" height="${stepH}" rx="26" fill="${boxFill}" stroke="${accent}" stroke-width="${isLast ? 5 : 3.5}"/>
@@ -376,8 +376,8 @@
           const ay2 = ay1 + (gap - 18) * pArr;
           bodySvg += `
             <g opacity="${pArr.toFixed(3)}">
-              <line x1="540" y1="${ay1}" x2="540" y2="${ay2.toFixed(1)}" stroke="#B7591B" stroke-width="8" stroke-dasharray="12 8" stroke-dashoffset="${dashShift.toFixed(1)}" stroke-linecap="round"/>
-              <polygon points="524,${(ay2 - 4).toFixed(1)} 556,${(ay2 - 4).toFixed(1)} 540,${(ay2 + 14).toFixed(1)}" fill="#B7591B"/>
+              <line x1="540" y1="${ay1}" x2="540" y2="${ay2.toFixed(1)}" stroke="#964B23" stroke-width="8" stroke-dasharray="12 8" stroke-dashoffset="${dashShift.toFixed(1)}" stroke-linecap="round"/>
+              <polygon points="524,${(ay2 - 4).toFixed(1)} 556,${(ay2 - 4).toFixed(1)} 540,${(ay2 + 14).toFixed(1)}" fill="#964B23"/>
             </g>`;
         }
       });
@@ -393,16 +393,16 @@
       <g>
         <rect width="1080" height="1920" fill="${bg}"/>
         <rect width="1080" height="1920" fill="url(#bg-dots)"/>
-        <circle cx="${(150 + Math.sin(dt * 1.4) * 28).toFixed(1)}" cy="210" r="280" fill="#B7591B" opacity="0.07"/>
-        <circle cx="${(920 - Math.cos(dt * 1.2) * 24).toFixed(1)}" cy="1620" r="340" fill="#F9C442" opacity="0.09"/>
+        <circle cx="${(150 + Math.sin(dt * 1.4) * 28).toFixed(1)}" cy="210" r="280" fill="#964B23" opacity="0.07"/>
+        <circle cx="${(920 - Math.cos(dt * 1.2) * 24).toFixed(1)}" cy="1620" r="340" fill="#F5BE3B" opacity="0.09"/>
         <rect x="0" y="0" width="1080" height="14" fill="${border}"/>
-        <rect x="0" y="0" width="${progW.toFixed(1)}" height="14" fill="#B7591B"/>
+        <rect x="0" y="0" width="${progW.toFixed(1)}" height="14" fill="#964B23"/>
         <g opacity="${pHeader.toFixed(3)}" transform="translate(0,${headerDy.toFixed(1)})">
           <rect x="82" y="206" width="320" height="60" rx="30" fill="${kickerBg}"/>
           <text x="242" y="246" text-anchor="middle" fill="${kickerFg}" font-size="30" font-weight="900">${esc(cut.kicker || "程式動畫圖解")}</text>
           <rect x="916" y="212" width="82" height="54" rx="27" fill="${kickerBg}"/>
           ${waveBars}
-          <rect x="82" y="332" width="${(520 * pMarker).toFixed(1)}" height="28" rx="8" fill="#F9C442" opacity="${dark ? "0.35" : "0.58"}"/>
+          <rect x="82" y="332" width="${(520 * pMarker).toFixed(1)}" height="28" rx="8" fill="#F5BE3B" opacity="${dark ? "0.35" : "0.58"}"/>
           <text x="82" y="346" fill="${ink}" font-size="68" font-weight="900">${esc(cut.title || "")}</text>
           ${cut.subtitle ? `<text x="82" y="428" fill="${tea}" font-size="35" font-weight="600">${esc(cut.subtitle)}</text>` : ""}
         </g>
@@ -412,12 +412,12 @@
   }
 
   const STICKER_ICONS = {
-    confused: `<circle cx="90" cy="76" r="56" fill="#FEF1D0" stroke="#B7591B" stroke-width="6"/><text x="90" y="96" text-anchor="middle" fill="#B7591B" font-size="64" font-weight="900">?</text>`,
-    silence:  `<circle cx="90" cy="76" r="56" fill="#FFEAEB" stroke="#9F3E4B" stroke-width="6"/><line x1="56" y1="76" x2="124" y2="76" stroke="#9F3E4B" stroke-width="10" stroke-linecap="round"/><circle cx="70" cy="54" r="6" fill="#923945"/><circle cx="110" cy="54" r="6" fill="#923945"/>`,
-    zongzi:   `<polygon points="90,22 146,118 34,118" fill="#4B8323" stroke="#2B2420" stroke-width="6" stroke-linejoin="round"/><line x1="90" y1="22" x2="90" y2="118" stroke="#F9C442" stroke-width="6"/><line x1="60" y1="74" x2="120" y2="74" stroke="#F9C442" stroke-width="6"/>`,
-    lightbulb:`<circle cx="90" cy="64" r="42" fill="#F9C442" stroke="#B7591B" stroke-width="6"/><rect x="72" y="106" width="36" height="18" rx="6" fill="#33251D"/>`,
-    warning:  `<polygon points="90,22 148,122 32,122" fill="#FFEAEB" stroke="#9F3E4B" stroke-width="6" stroke-linejoin="round"/><text x="90" y="108" text-anchor="middle" fill="#9F3E4B" font-size="56" font-weight="900">!</text>`,
-    target:   `<circle cx="90" cy="76" r="52" fill="#FFEBDF" stroke="#B7591B" stroke-width="6"/><circle cx="90" cy="76" r="30" fill="#FFFFFF" stroke="#B7591B" stroke-width="6"/><circle cx="90" cy="76" r="12" fill="#B7591B"/>`
+    confused: `<circle cx="90" cy="76" r="56" fill="#FEF2D2" stroke="#964B23" stroke-width="6"/><text x="90" y="96" text-anchor="middle" fill="#964B23" font-size="64" font-weight="900">?</text>`,
+    silence:  `<circle cx="90" cy="76" r="56" fill="#FDE8EB" stroke="#B53342" stroke-width="6"/><line x1="56" y1="76" x2="124" y2="76" stroke="#B53342" stroke-width="10" stroke-linecap="round"/><circle cx="70" cy="54" r="6" fill="#942634"/><circle cx="110" cy="54" r="6" fill="#942634"/>`,
+    zongzi:   `<polygon points="90,22 146,118 34,118" fill="#3D7A2A" stroke="#29201B" stroke-width="6" stroke-linejoin="round"/><line x1="90" y1="22" x2="90" y2="118" stroke="#F5BE3B" stroke-width="6"/><line x1="60" y1="74" x2="120" y2="74" stroke="#F5BE3B" stroke-width="6"/>`,
+    lightbulb:`<circle cx="90" cy="64" r="42" fill="#F5BE3B" stroke="#964B23" stroke-width="6"/><rect x="72" y="106" width="36" height="18" rx="6" fill="#2E2019"/>`,
+    warning:  `<polygon points="90,22 148,122 32,122" fill="#FDE8EB" stroke="#B53342" stroke-width="6" stroke-linejoin="round"/><text x="90" y="108" text-anchor="middle" fill="#B53342" font-size="56" font-weight="900">!</text>`,
+    target:   `<circle cx="90" cy="76" r="52" fill="#F9EAE0" stroke="#964B23" stroke-width="6"/><circle cx="90" cy="76" r="30" fill="#FFFFFF" stroke="#964B23" stroke-width="6"/><circle cx="90" cy="76" r="12" fill="#964B23"/>`
   };
 
   function renderFxSvg(t) {
@@ -439,7 +439,7 @@
           const y1 = 880 + Math.sin(rad) * rIn;
           const x2 = 540 + Math.cos(rad) * rOut;
           const y2 = 880 + Math.sin(rad) * rOut;
-          const col = i % 3 === 0 ? "#F9C442" : "#FFFFFF";
+          const col = i % 3 === 0 ? "#F5BE3B" : "#FFFFFF";
           const sw = i % 4 === 0 ? 9 : 4.5;
           rays += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" opacity="${(0.75 * fade).toFixed(2)}"/>`;
         }
@@ -452,12 +452,12 @@
     if (cov && cov.text && t >= 0 && t < (cov.duration || 0.45)) {
       const covFs = Math.min(104, Math.floor(940 / Math.max(1, String(cov.text).length)));
       const covY = cov.y != null ? cov.y : 408;
-      const subHtml = cov.sub ? `<rect x="230" y="${covY + 200}" width="620" height="60" rx="30" fill="#B7591B"/><text x="540" y="${covY + 241}" text-anchor="middle" fill="#FFFFFF" font-size="34" font-weight="900">${esc(cov.sub)}</text>` : "";
+      const subHtml = cov.sub ? `<rect x="230" y="${covY + 200}" width="620" height="60" rx="30" fill="#964B23"/><text x="540" y="${covY + 241}" text-anchor="middle" fill="#FFFFFF" font-size="34" font-weight="900">${esc(cov.sub)}</text>` : "";
       const covOp = clamp01(((cov.duration || 0.45) - t) / 0.12);
       parts += `
         <g opacity="${covOp.toFixed(3)}">
-          <rect x="40" y="${covY}" width="1000" height="186" rx="28" fill="rgba(51,37,29,0.90)" stroke="#F9C442" stroke-width="5"/>
-          <text x="540" y="${covY + 93 + Math.round(covFs * 0.36)}" text-anchor="middle" fill="#F9C442" font-size="${covFs}" font-weight="900" stroke="#2B2420" stroke-width="5" paint-order="stroke">${esc(cov.text)}</text>
+          <rect x="40" y="${covY}" width="1000" height="186" rx="28" fill="rgba(46, 32, 25,0.90)" stroke="#F5BE3B" stroke-width="5"/>
+          <text x="540" y="${covY + 93 + Math.round(covFs * 0.36)}" text-anchor="middle" fill="#F5BE3B" font-size="${covFs}" font-weight="900" stroke="#29201B" stroke-width="5" paint-order="stroke">${esc(cov.text)}</text>
           ${subHtml}
         </g>`;
     }
@@ -479,10 +479,10 @@
         const by = bn.y != null ? bn.y : 816;
         parts += `
           <g opacity="${op.toFixed(3)}">
-            <rect x="0" y="${by}" width="1080" height="${bh}" fill="rgba(51,37,29,0.92)"/>
-            <rect x="0" y="${by}" width="1080" height="10" fill="#F9C442"/>
-            <rect x="0" y="${by + bh - 10}" width="1080" height="10" fill="#B7591B"/>
-            <text x="${(540 + slideX).toFixed(1)}" y="${by + Math.round(bh / 2 + bnFs * 0.36)}" text-anchor="middle" fill="#F9C442" font-size="${bnFs}" font-weight="900" transform="skewX(-6)" style="transform-origin:540px ${by + Math.round(bh / 2)}px">${esc(txtStr)}</text>
+            <rect x="0" y="${by}" width="1080" height="${bh}" fill="rgba(46, 32, 25,0.92)"/>
+            <rect x="0" y="${by}" width="1080" height="10" fill="#F5BE3B"/>
+            <rect x="0" y="${by + bh - 10}" width="1080" height="10" fill="#964B23"/>
+            <text x="${(540 + slideX).toFixed(1)}" y="${by + Math.round(bh / 2 + bnFs * 0.36)}" text-anchor="middle" fill="#F5BE3B" font-size="${bnFs}" font-weight="900" transform="skewX(-6)" style="transform-origin:540px ${by + Math.round(bh / 2)}px">${esc(txtStr)}</text>
           </g>`;
       }
     }
@@ -499,10 +499,10 @@
         const iconBody = STICKER_ICONS[st.icon] || STICKER_ICONS.lightbulb;
         parts += `
           <g opacity="${(clamp01(p) * out).toFixed(3)}" transform="translate(${sx},${sy}) rotate(${wob.toFixed(1)}) scale(${(0.4 + 0.6 * p).toFixed(3)})">
-            <rect x="-105" y="-105" width="210" height="210" rx="34" fill="#FFFFFF" stroke="#B7591B" stroke-width="6"/>
+            <rect x="-105" y="-105" width="210" height="210" rx="34" fill="#FFFFFF" stroke="#964B23" stroke-width="6"/>
             <g transform="translate(-90,-95)">${iconBody}</g>
-            <rect x="-92" y="54" width="184" height="42" rx="21" fill="#33251D"/>
-            <text x="0" y="83" text-anchor="middle" fill="#F9C442" font-size="26" font-weight="900">${esc(st.label || "")}</text>
+            <rect x="-92" y="54" width="184" height="42" rx="21" fill="#2E2019"/>
+            <text x="0" y="83" text-anchor="middle" fill="#F5BE3B" font-size="26" font-weight="900">${esc(st.label || "")}</text>
           </g>`;
       }
     }

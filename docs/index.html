@@ -7,32 +7,32 @@
 <style>
 :root{
   color-scheme:light;
-  --paper:#F7F5F1;
+  --paper:#F8F5F0;
   --snow:#FFFFFF;
-  --sand:#E5E1D9;
-  --ink:#2B2420;
-  --tea:#6B5F55;
-  --roast:#33251D;
-  --persimmon:#B7591B;
-  --persimmon-deep:#8E420B;
-  --persimmon-mist:#FFEBDF;
-  --honey:#F9C442;
-  --honey-deep:#7D5002;
-  --honey-mist:#FEF1D0;
-  --sprout:#4B8323;
-  --sprout-deep:#3B6919;
-  --sprout-mist:#E8F5E1;
-  --rouge:#9F3E4B;
-  --rouge-deep:#923945;
-  --rouge-mist:#FFEAEB;
-  --lake:#00847E;
-  --lapis:#23588A;
-  --wisteria:#7860A0;
-  --mulberry:#7B406B;
-  --shadow-sm:0 1px 2px rgba(51,37,29,.06), 0 6px 18px rgba(51,37,29,.08);
-  --shadow-md:0 4px 14px rgba(51,37,29,.10);
-  --shadow-lg:0 18px 50px rgba(51,37,29,.14);
-  --btn-grad:linear-gradient(135deg,#C9690C,#6E3410);
+  --sand:#E6DFD5;
+  --ink:#29201B;
+  --tea:#695C53;
+  --roast:#2E2019;
+  --persimmon:#964B23;
+  --persimmon-deep:#783918;
+  --persimmon-mist:#F9EAE0;
+  --honey:#F5BE3B;
+  --honey-deep:#805404;
+  --honey-mist:#FEF2D2;
+  --sprout:#3D7A2A;
+  --sprout-deep:#2E611E;
+  --sprout-mist:#E6F4E2;
+  --rouge:#B53342;
+  --rouge-deep:#942634;
+  --rouge-mist:#FDE8EB;
+  --lake:#4E79A7;
+  --lapis:#F28E2B;
+  --wisteria:#B07AA1;
+  --mulberry:#76B7B2;
+  --shadow-sm:0 1px 2px rgba(46, 32, 25,.06), 0 6px 18px rgba(46, 32, 25,.08);
+  --shadow-md:0 4px 14px rgba(46, 32, 25,.10);
+  --shadow-lg:0 18px 50px rgba(46, 32, 25,.14);
+  --btn-grad:linear-gradient(135deg,#B35D2E,#5E2C12);
   --font-sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --font-mono:"DM Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
@@ -48,7 +48,7 @@ a{color:var(--persimmon-deep);text-decoration:underline;text-underline-offset:3p
 a:hover{color:var(--persimmon)}
 code{
   font-family:var(--font-mono);font-size:.92em;
-  background:rgba(183,89,27,.09);color:var(--persimmon-deep);
+  background:rgba(150, 75, 35,.09);color:var(--persimmon-deep);
   padding:.1em .38em;border-radius:6px;
 }
 .slide.is-dark code{background:rgba(255,255,255,.14);color:var(--honey)}
@@ -56,11 +56,11 @@ code{
 /* Top Sticky Navigation Chrome */
 .chrome{
   position:sticky;top:0;z-index:20;
-  background:rgba(247,245,241,.96);
+  background:rgba(248, 245, 240,.96);
   border-bottom:1px solid var(--sand);
   padding:.6rem 1.25rem;
   display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;
-  box-shadow:0 2px 10px rgba(51,37,29,.05);
+  box-shadow:0 2px 10px rgba(46, 32, 25,.05);
 }
 .chrome-brand{
   font-weight:900;font-size:.95rem;color:var(--persimmon-deep);
@@ -114,7 +114,7 @@ progress::-moz-progress-bar{background:var(--persimmon);border-radius:999px}
 }
 .slide[hidden]{display:none}
 .slide.is-dark{
-  background:var(--roast);color:var(--paper);border-color:#4A382E;
+  background:var(--roast);color:var(--paper);border-color:#432F25;
 }
 .slide.is-dark p, .slide.is-dark .lead{color:#E7DFD6}
 .slide.is-dark .kicker{background:rgba(255,255,255,.18);color:var(--snow)}
@@ -135,8 +135,8 @@ h1{
 h2{margin:0 0 .45rem;font-size:clamp(1.2rem,1.9vw,1.5rem);font-weight:800;color:var(--ink)}
 h3{margin:0 0 .35rem;font-size:1.1rem;font-weight:800;color:var(--ink)}
 .lead{margin:0;font-size:clamp(1.02rem,1.45vw,1.2rem);color:var(--tea);max-width:56rem}
-.hl{background:linear-gradient(transparent 72%, rgba(249,196,66,.62) 72%);padding:0 .12em}
-.slide.is-dark .hl{background:linear-gradient(transparent 72%, rgba(249,196,66,.45) 72%);color:var(--honey)}
+.hl{background:linear-gradient(transparent 72%, rgba(245, 190, 59,.62) 72%);padding:0 .12em}
+.slide.is-dark .hl{background:linear-gradient(transparent 72%, rgba(245, 190, 59,.45) 72%);color:var(--honey)}
 
 /* Grids & Cards */
 .split{display:grid;grid-template-columns:1.12fr .88fr;gap:1.8rem;align-items:center}
@@ -200,7 +200,7 @@ h3{margin:0 0 .35rem;font-size:1.1rem;font-weight:800;color:var(--ink)}
 }
 .swatch-dot{
   width:1.65rem;height:1.65rem;border-radius:7px;flex:none;
-  border:1px solid rgba(51,37,29,.18);
+  border:1px solid rgba(46, 32, 25,.18);
 }
 .swatch-meta strong{display:block;color:var(--ink);font-weight:800}
 .swatch-meta code{font-size:.76rem;padding:.02em .28em}
@@ -311,24 +311,24 @@ th button{
       </div>
       <div>
         <svg viewBox="0 0 420 340" width="100%" role="img" aria-label="口播影片經由 Meta Muse 與 video2shortkit 自動轉成 9:16 概念圖解手機短片之流程圖">
-          <rect x="10" y="14" width="400" height="312" rx="22" fill="#3E2E24" stroke="#6B5F55" stroke-width="1.5"/>
-          <rect x="28" y="42" width="112" height="126" rx="14" fill="#F7F5F1"/>
-          <text x="84" y="80" text-anchor="middle" fill="#2B2420" font-size="16" font-weight="900">你的口播片</text>
-          <text x="84" y="104" text-anchor="middle" fill="#6B5F55" font-size="12">手機／電腦直錄</text>
-          <rect x="44" y="122" width="80" height="26" rx="8" fill="#FFEBDF"/>
-          <text x="84" y="140" text-anchor="middle" fill="#8E420B" font-size="12" font-weight="800">.MP4 / .MOV</text>
-          <path d="M148 105 L182 105" stroke="#F9C442" stroke-width="4" stroke-linecap="round"/>
-          <polygon points="180,97 194,105 180,113" fill="#F9C442"/>
-          <rect x="198" y="42" width="194" height="126" rx="14" fill="#B7591B"/>
+          <rect x="10" y="14" width="400" height="312" rx="22" fill="#3B2920" stroke="#695C53" stroke-width="1.5"/>
+          <rect x="28" y="42" width="112" height="126" rx="14" fill="#F8F5F0"/>
+          <text x="84" y="80" text-anchor="middle" fill="#29201B" font-size="16" font-weight="900">你的口播片</text>
+          <text x="84" y="104" text-anchor="middle" fill="#695C53" font-size="12">手機／電腦直錄</text>
+          <rect x="44" y="122" width="80" height="26" rx="8" fill="#F9EAE0"/>
+          <text x="84" y="140" text-anchor="middle" fill="#783918" font-size="12" font-weight="800">.MP4 / .MOV</text>
+          <path d="M148 105 L182 105" stroke="#F5BE3B" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="180,97 194,105 180,113" fill="#F5BE3B"/>
+          <rect x="198" y="42" width="194" height="126" rx="14" fill="#964B23"/>
           <text x="295" y="78" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="900">Meta Muse 沙盒</text>
-          <text x="295" y="102" text-anchor="middle" fill="#FFEBDF" font-size="13">自動執行 video2shortkit</text>
-          <rect x="214" y="120" width="162" height="28" rx="8" fill="rgba(51,37,29,.45)"/>
-          <text x="295" y="138" text-anchor="middle" fill="#F9C442" font-size="12" font-weight="800">轉錄＋大字卡＋音樂音效</text>
-          <path d="M295 174 L295 202" stroke="#F9C442" stroke-width="4" stroke-linecap="round"/>
-          <polygon points="287,200 295,214 303,200" fill="#F9C442"/>
-          <rect x="28" y="218" width="364" height="86" rx="14" fill="#F7F5F1"/>
-          <text x="210" y="250" text-anchor="middle" fill="#2B2420" font-size="18" font-weight="900">1080×1920 內嵌字幕直式 MP4</text>
-          <text x="210" y="278" text-anchor="middle" fill="#6B5F55" font-size="13">去停頓跳剪 · 字幕直接燒錄不遮臉 · -14 LUFS 混音（另附 .srt）</text>
+          <text x="295" y="102" text-anchor="middle" fill="#F9EAE0" font-size="13">自動執行 video2shortkit</text>
+          <rect x="214" y="120" width="162" height="28" rx="8" fill="rgba(46, 32, 25,.45)"/>
+          <text x="295" y="138" text-anchor="middle" fill="#F5BE3B" font-size="12" font-weight="800">轉錄＋大字卡＋音樂音效</text>
+          <path d="M295 174 L295 202" stroke="#F5BE3B" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="287,200 295,214 303,200" fill="#F5BE3B"/>
+          <rect x="28" y="218" width="364" height="86" rx="14" fill="#F8F5F0"/>
+          <text x="210" y="250" text-anchor="middle" fill="#29201B" font-size="18" font-weight="900">1080×1920 內嵌字幕直式 MP4</text>
+          <text x="210" y="278" text-anchor="middle" fill="#695C53" font-size="13">去停頓跳剪 · 字幕直接燒錄不遮臉 · -14 LUFS 混音（另附 .srt）</text>
         </svg>
       </div>
     </div>
@@ -523,7 +523,7 @@ th button{
     <div class="reward-hero">
       <div style="max-width:36rem">
         <div style="font-size:.92rem;color:var(--honey);font-weight:800;letter-spacing:.05em">專屬邀請獎勵（雙方互惠，完全免費）</div>
-        <p style="margin:.35rem 0 0;color:#F7F5F1;font-size:1.05rem">「快來試試個人 AI 助理 Muse！只要在加入後的 <strong>48 小時內</strong> 至「設定」中兌換我的代碼，我們就能各自獲得 <strong>10 億個 Muse 符元</strong>。」</p>
+        <p style="margin:.35rem 0 0;color:#F8F5F0;font-size:1.05rem">「快來試試個人 AI 助理 Muse！只要在加入後的 <strong>48 小時內</strong> 至「設定」中兌換我的代碼，我們就能各自獲得 <strong>10 億個 Muse 符元</strong>。」</p>
       </div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.55rem">
         <div class="reward-code" id="ref-code-text">EL2XJ5</div>
@@ -553,55 +553,55 @@ th button{
     <h1 id="title-8" tabindex="-1">Repo 幫你自動做什麼？</h1>
     <p class="lead">工具包 <a href="https://github.com/icestone0128/video2shortkit" target="_blank" rel="noopener"><strong>https://github.com/icestone0128/video2shortkit</strong></a> 已經把所有工具與程式碼全部內嵌，<strong>零 API Key、免 sudo、跨平台相容</strong>（<strong>注意：僅公開一週，一週後將設為 Private</strong>，請務必於開放期間照下一頁指示存進自己的 Muse 個人資料夾）：</p>
     <svg viewBox="0 0 920 230" width="100%" role="img" aria-label="video2shortkit 五階段自動化處理管線：去停頓、Faster-Whisper 離線轉錄、放大概念圖解小卡與燒錄字幕防遮臉、純 Python 音樂音效合成、輸出 1080x1920 內嵌字幕 MP4 並另附 SRT 備份">
-      <rect x="8" y="24" width="160" height="176" rx="16" fill="#F7F5F1" stroke="#E5E1D9" stroke-width="2"/>
-      <rect x="8" y="24" width="160" height="10" rx="4" fill="#00847E"/>
-      <text x="88" y="64" text-anchor="middle" fill="#00847E" font-size="14" font-weight="900">STAGE 1</text>
-      <text x="88" y="94" text-anchor="middle" fill="#2B2420" font-size="18" font-weight="900">智慧去停頓</text>
-      <text x="88" y="124" text-anchor="middle" fill="#6B5F55" font-size="13">自動取用 FFmpeg</text>
-      <text x="88" y="146" text-anchor="middle" fill="#6B5F55" font-size="13">剪掉空白與氣口</text>
-      <text x="88" y="168" text-anchor="middle" fill="#6B5F55" font-size="13">壓進 60 秒節奏</text>
+      <rect x="8" y="24" width="160" height="176" rx="16" fill="#F8F5F0" stroke="#E6DFD5" stroke-width="2"/>
+      <rect x="8" y="24" width="160" height="10" rx="4" fill="#4E79A7"/>
+      <text x="88" y="64" text-anchor="middle" fill="#4E79A7" font-size="14" font-weight="900">STAGE 1</text>
+      <text x="88" y="94" text-anchor="middle" fill="#29201B" font-size="18" font-weight="900">智慧去停頓</text>
+      <text x="88" y="124" text-anchor="middle" fill="#695C53" font-size="13">自動取用 FFmpeg</text>
+      <text x="88" y="146" text-anchor="middle" fill="#695C53" font-size="13">剪掉空白與氣口</text>
+      <text x="88" y="168" text-anchor="middle" fill="#695C53" font-size="13">壓進 60 秒節奏</text>
 
-      <path d="M172 112 L194 112" stroke="#B7591B" stroke-width="3.5"/>
-      <polygon points="190,105 202,112 190,119" fill="#B7591B"/>
+      <path d="M172 112 L194 112" stroke="#964B23" stroke-width="3.5"/>
+      <polygon points="190,105 202,112 190,119" fill="#964B23"/>
 
-      <rect x="204" y="24" width="160" height="176" rx="16" fill="#F7F5F1" stroke="#E5E1D9" stroke-width="2"/>
-      <rect x="204" y="24" width="160" height="10" rx="4" fill="#23588A"/>
-      <text x="284" y="64" text-anchor="middle" fill="#23588A" font-size="14" font-weight="900">STAGE 2</text>
-      <text x="284" y="94" text-anchor="middle" fill="#2B2420" font-size="18" font-weight="900">離線語音轉錄</text>
-      <text x="284" y="124" text-anchor="middle" fill="#6B5F55" font-size="13">Faster-Whisper</text>
-      <text x="284" y="146" text-anchor="middle" fill="#6B5F55" font-size="13">CPU int8 順跑</text>
-      <text x="284" y="168" text-anchor="middle" fill="#6B5F55" font-size="13">自動簡轉繁</text>
+      <rect x="204" y="24" width="160" height="176" rx="16" fill="#F8F5F0" stroke="#E6DFD5" stroke-width="2"/>
+      <rect x="204" y="24" width="160" height="10" rx="4" fill="#F28E2B"/>
+      <text x="284" y="64" text-anchor="middle" fill="#F28E2B" font-size="14" font-weight="900">STAGE 2</text>
+      <text x="284" y="94" text-anchor="middle" fill="#29201B" font-size="18" font-weight="900">離線語音轉錄</text>
+      <text x="284" y="124" text-anchor="middle" fill="#695C53" font-size="13">Faster-Whisper</text>
+      <text x="284" y="146" text-anchor="middle" fill="#695C53" font-size="13">CPU int8 順跑</text>
+      <text x="284" y="168" text-anchor="middle" fill="#695C53" font-size="13">自動簡轉繁</text>
 
-      <path d="M368 112 L390 112" stroke="#B7591B" stroke-width="3.5"/>
-      <polygon points="386,105 398,112 386,119" fill="#B7591B"/>
+      <path d="M368 112 L390 112" stroke="#964B23" stroke-width="3.5"/>
+      <polygon points="386,105 398,112 386,119" fill="#964B23"/>
 
-      <rect x="400" y="24" width="160" height="176" rx="16" fill="#FEF1D0" stroke="#B7591B" stroke-width="2"/>
-      <rect x="400" y="24" width="160" height="10" rx="4" fill="#B7591B"/>
-      <text x="480" y="64" text-anchor="middle" fill="#8E420B" font-size="14" font-weight="900">STAGE 3</text>
-      <text x="480" y="94" text-anchor="middle" fill="#2B2420" font-size="18" font-weight="900">放大概念字卡</text>
-      <text x="480" y="124" text-anchor="middle" fill="#2B2420" font-size="13" font-weight="700">920px 放大字級</text>
-      <text x="480" y="146" text-anchor="middle" fill="#2B2420" font-size="13" font-weight="700">嚴禁遮住人臉</text>
-      <text x="480" y="168" text-anchor="middle" fill="#6B5F55" font-size="13">1.24x 特寫跳剪</text>
+      <rect x="400" y="24" width="160" height="176" rx="16" fill="#FEF2D2" stroke="#964B23" stroke-width="2"/>
+      <rect x="400" y="24" width="160" height="10" rx="4" fill="#964B23"/>
+      <text x="480" y="64" text-anchor="middle" fill="#783918" font-size="14" font-weight="900">STAGE 3</text>
+      <text x="480" y="94" text-anchor="middle" fill="#29201B" font-size="18" font-weight="900">放大概念字卡</text>
+      <text x="480" y="124" text-anchor="middle" fill="#29201B" font-size="13" font-weight="700">920px 放大字級</text>
+      <text x="480" y="146" text-anchor="middle" fill="#29201B" font-size="13" font-weight="700">嚴禁遮住人臉</text>
+      <text x="480" y="168" text-anchor="middle" fill="#695C53" font-size="13">1.24x 特寫跳剪</text>
 
-      <path d="M564 112 L586 112" stroke="#B7591B" stroke-width="3.5"/>
-      <polygon points="582,105 594,112 582,119" fill="#B7591B"/>
+      <path d="M564 112 L586 112" stroke="#964B23" stroke-width="3.5"/>
+      <polygon points="582,105 594,112 582,119" fill="#964B23"/>
 
-      <rect x="596" y="24" width="160" height="176" rx="16" fill="#F7F5F1" stroke="#E5E1D9" stroke-width="2"/>
-      <rect x="596" y="24" width="160" height="10" rx="4" fill="#7860A0"/>
-      <text x="676" y="64" text-anchor="middle" fill="#7860A0" font-size="14" font-weight="900">STAGE 4</text>
-      <text x="676" y="94" text-anchor="middle" fill="#2B2420" font-size="18" font-weight="900">純 Python 聲音</text>
-      <text x="676" y="124" text-anchor="middle" fill="#6B5F55" font-size="13">4 種曲風合成配樂</text>
-      <text x="676" y="146" text-anchor="middle" fill="#6B5F55" font-size="13">說話自動壓低音量</text>
-      <text x="676" y="168" text-anchor="middle" fill="#6B5F55" font-size="13">清脆叮聲音效</text>
+      <rect x="596" y="24" width="160" height="176" rx="16" fill="#F8F5F0" stroke="#E6DFD5" stroke-width="2"/>
+      <rect x="596" y="24" width="160" height="10" rx="4" fill="#B07AA1"/>
+      <text x="676" y="64" text-anchor="middle" fill="#B07AA1" font-size="14" font-weight="900">STAGE 4</text>
+      <text x="676" y="94" text-anchor="middle" fill="#29201B" font-size="18" font-weight="900">純 Python 聲音</text>
+      <text x="676" y="124" text-anchor="middle" fill="#695C53" font-size="13">4 種曲風合成配樂</text>
+      <text x="676" y="146" text-anchor="middle" fill="#695C53" font-size="13">說話自動壓低音量</text>
+      <text x="676" y="168" text-anchor="middle" fill="#695C53" font-size="13">清脆叮聲音效</text>
 
-      <path d="M760 112 L782 112" stroke="#B7591B" stroke-width="3.5"/>
-      <polygon points="778,105 790,112 778,119" fill="#B7591B"/>
+      <path d="M760 112 L782 112" stroke="#964B23" stroke-width="3.5"/>
+      <polygon points="778,105 790,112 778,119" fill="#964B23"/>
 
-      <rect x="792" y="24" width="120" height="176" rx="16" fill="#33251D"/>
-      <text x="852" y="76" text-anchor="middle" fill="#F9C442" font-size="16" font-weight="900">最終成品</text>
+      <rect x="792" y="24" width="120" height="176" rx="16" fill="#2E2019"/>
+      <text x="852" y="76" text-anchor="middle" fill="#F5BE3B" font-size="16" font-weight="900">最終成品</text>
       <text x="852" y="108" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800">1080×1920</text>
       <text x="852" y="132" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">內嵌字幕 MP4</text>
-      <text x="852" y="164" text-anchor="middle" fill="#FFEBDF" font-size="12">-14 LUFS 標準</text>
+      <text x="852" y="164" text-anchor="middle" fill="#F9EAE0" font-size="12">-14 LUFS 標準</text>
     </svg>
     <div class="grid-3">
       <div class="card">
@@ -635,44 +635,44 @@ th button{
       <div class="swatch-group">
         <div class="swatch-group-title">基礎中性色（6 色）＆ 品牌主色（2 色）＆ 按鈕漸層（2 色）</div>
         <div class="swatch-grid">
-          <div class="swatch"><span class="swatch-dot" style="background:#F7F5F1"></span><div class="swatch-meta"><strong>宣紙白</strong> <code>#F7F5F1</code><span class="swatch-role">頁面與字卡底色</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#F8F5F0"></span><div class="swatch-meta"><strong>暖宣紙</strong> <code>#F8F5F0</code><span class="swatch-role">頁面與字卡底色</span></div></div>
           <div class="swatch"><span class="swatch-dot" style="background:#FFFFFF"></span><div class="swatch-meta"><strong>雪白</strong> <code>#FFFFFF</code><span class="swatch-role">浮層卡片／白字</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#E5E1D9"></span><div class="swatch-meta"><strong>細沙</strong> <code>#E5E1D9</code><span class="swatch-role">分隔線／卡片邊框</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#2B2420"></span><div class="swatch-meta"><strong>墨色</strong> <code>#2B2420</code><span class="swatch-role">標題與內文主字</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#6B5F55"></span><div class="swatch-meta"><strong>茶灰</strong> <code>#6B5F55</code><span class="swatch-role">副標與次要說明</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#33251D"></span><div class="swatch-meta"><strong>深焙</strong> <code>#33251D</code><span class="swatch-role">字幕底框／暗場</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#B7591B"></span><div class="swatch-meta"><strong>柿橘</strong> <code>#B7591B</code><span class="swatch-role">品牌主色／色條</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#F9C442"></span><div class="swatch-meta"><strong>蜜金</strong> <code>#F9C442</code><span class="swatch-role">字幕關鍵詞／墊底線</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#C9690C"></span><div class="swatch-meta"><strong>亮柿</strong> <code>#C9690C</code><span class="swatch-role">按鈕漸層起點</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#6E3410"></span><div class="swatch-meta"><strong>深焙柿</strong> <code>#6E3410</code><span class="swatch-role">按鈕漸層終點</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#E6DFD5"></span><div class="swatch-meta"><strong>暖細沙</strong> <code>#E6DFD5</code><span class="swatch-role">分隔線／卡片邊框</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#29201B"></span><div class="swatch-meta"><strong>濃縮墨</strong> <code>#29201B</code><span class="swatch-role">標題與內文主字</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#695C53"></span><div class="swatch-meta"><strong>中焙茶灰</strong> <code>#695C53</code><span class="swatch-role">副標與次要說明</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#2E2019"></span><div class="swatch-meta"><strong>深焙暗場</strong> <code>#2E2019</code><span class="swatch-role">字幕底框／暗場</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#964B23"></span><div class="swatch-meta"><strong>焦糖焙棕</strong> <code>#964B23</code><span class="swatch-role">品牌主色／色條</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#F5BE3B"></span><div class="swatch-meta"><strong>暖蜜金</strong> <code>#F5BE3B</code><span class="swatch-role">字幕關鍵詞／墊底線</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#B35D2E"></span><div class="swatch-meta"><strong>暖焦糖</strong> <code>#B35D2E</code><span class="swatch-role">按鈕漸層起點</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#5E2C12"></span><div class="swatch-meta"><strong>深焙摩卡</strong> <code>#5E2C12</code><span class="swatch-role">按鈕漸層終點</span></div></div>
         </div>
       </div>
       <div class="swatch-group">
         <div class="swatch-group-title">對錯批改色（2 色）＆ 淺底深字色（4 色）＆ 霧色淡底（4 色）</div>
         <div class="swatch-grid">
-          <div class="swatch"><span class="swatch-dot" style="background:#4B8323"></span><div class="swatch-meta"><strong>芽綠</strong> <code>#4B8323</code><span class="swatch-role">正確／打勾色塊</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#9F3E4B"></span><div class="swatch-meta"><strong>胭脂紅</strong> <code>#9F3E4B</code><span class="swatch-role">錯誤／提醒色塊</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#8E420B"></span><div class="swatch-meta"><strong>深柿</strong> <code>#8E420B</code><span class="swatch-role">標籤字／大數字</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#7D5002"></span><div class="swatch-meta"><strong>琥珀</strong> <code>#7D5002</code><span class="swatch-role">金色系提醒小標</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#3B6919"></span><div class="swatch-meta"><strong>深芽綠</strong> <code>#3B6919</code><span class="swatch-role">正確深色小字</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#923945"></span><div class="swatch-meta"><strong>深胭脂</strong> <code>#923945</code><span class="swatch-role">錯誤深色小字</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#FFEBDF"></span><div class="swatch-meta"><strong>柿霧</strong> <code>#FFEBDF</code><span class="swatch-role">標籤淡底／選中底</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#FEF1D0"></span><div class="swatch-meta"><strong>蜜霧</strong> <code>#FEF1D0</code><span class="swatch-role">重點框與提醒框底</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#E8F5E1"></span><div class="swatch-meta"><strong>芽霧</strong> <code>#E8F5E1</code><span class="swatch-role">正確淡底</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#FFEAEB"></span><div class="swatch-meta"><strong>胭脂霧</strong> <code>#FFEAEB</code><span class="swatch-role">錯誤淡底</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#3D7A2A"></span><div class="swatch-meta"><strong>鮮芽綠</strong> <code>#3D7A2A</code><span class="swatch-role">正確／打勾色塊</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#B53342"></span><div class="swatch-meta"><strong>深胭脂紅</strong> <code>#B53342</code><span class="swatch-role">錯誤／提醒色塊</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#783918"></span><div class="swatch-meta"><strong>深焦糖</strong> <code>#783918</code><span class="swatch-role">標籤字／大數字</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#805404"></span><div class="swatch-meta"><strong>深琥珀</strong> <code>#805404</code><span class="swatch-role">金色系提醒小標</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#2E611E"></span><div class="swatch-meta"><strong>深芽綠</strong> <code>#2E611E</code><span class="swatch-role">正確深色小字</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#942634"></span><div class="swatch-meta"><strong>深胭脂</strong> <code>#942634</code><span class="swatch-role">錯誤深色小字</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#F9EAE0"></span><div class="swatch-meta"><strong>焦糖霧</strong> <code>#F9EAE0</code><span class="swatch-role">標籤淡底／選中底</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#FEF2D2"></span><div class="swatch-meta"><strong>蜜霧</strong> <code>#FEF2D2</code><span class="swatch-role">重點框與提醒框底</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#E6F4E2"></span><div class="swatch-meta"><strong>芽霧</strong> <code>#E6F4E2</code><span class="swatch-role">正確淡底</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#FDE8EB"></span><div class="swatch-meta"><strong>胭脂霧</strong> <code>#FDE8EB</code><span class="swatch-role">錯誤淡底</span></div></div>
         </div>
       </div>
       <div class="swatch-group">
-        <div class="swatch-group-title">章節分類色（深色組 1–4 ＆ 淺色組 5–8，僅做色條點綴不鋪大底）</div>
+        <div class="swatch-group-title">章節分類色（1–8 依序取用，僅做色條點綴不鋪大底）</div>
         <div class="swatch-grid">
-          <div class="swatch"><span class="swatch-dot" style="background:#00847E"></span><div class="swatch-meta"><strong>湖水青</strong> <code>#00847E</code><span class="swatch-role">分類色 1</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#23588A"></span><div class="swatch-meta"><strong>琉璃藍</strong> <code>#23588A</code><span class="swatch-role">分類色 2</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#7860A0"></span><div class="swatch-meta"><strong>藤紫</strong> <code>#7860A0</code><span class="swatch-role">分類色 3</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#7B406B"></span><div class="swatch-meta"><strong>桑葚紫</strong> <code>#7B406B</code><span class="swatch-role">分類色 4</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#9AD4D0"></span><div class="swatch-meta"><strong>淺湖水</strong> <code>#9AD4D0</code><span class="swatch-role">分類色 5</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#8BABCD"></span><div class="swatch-meta"><strong>淺琉璃</strong> <code>#8BABCD</code><span class="swatch-role">分類色 6</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#CABCE6"></span><div class="swatch-meta"><strong>淺藤紫</strong> <code>#CABCE6</code><span class="swatch-role">分類色 7</span></div></div>
-          <div class="swatch"><span class="swatch-dot" style="background:#C59DB8"></span><div class="swatch-meta"><strong>淺桑葚</strong> <code>#C59DB8</code><span class="swatch-role">分類色 8</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#4E79A7"></span><div class="swatch-meta"><strong>柔和藍</strong> <code>#4E79A7</code><span class="swatch-role">分類色 1</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#F28E2B"></span><div class="swatch-meta"><strong>暖杏橘</strong> <code>#F28E2B</code><span class="swatch-role">分類色 2</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#B07AA1"></span><div class="swatch-meta"><strong>霧薰紫</strong> <code>#B07AA1</code><span class="swatch-role">分類色 3</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#76B7B2"></span><div class="swatch-meta"><strong>青磁綠</strong> <code>#76B7B2</code><span class="swatch-role">分類色 4</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#79706E"></span><div class="swatch-meta"><strong>暖石炭</strong> <code>#79706E</code><span class="swatch-role">分類色 5</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#FF9DA7"></span><div class="swatch-meta"><strong>蜜桃粉</strong> <code>#FF9DA7</code><span class="swatch-role">分類色 6</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#7570B3"></span><div class="swatch-meta"><strong>靛藍紫</strong> <code>#7570B3</code><span class="swatch-role">分類色 7</span></div></div>
+          <div class="swatch"><span class="swatch-dot" style="background:#9C755F"></span><div class="swatch-meta"><strong>拿鐵棕</strong> <code>#9C755F</code><span class="swatch-role">分類色 8</span></div></div>
         </div>
       </div>
     </div>
@@ -681,7 +681,7 @@ th button{
       <h2>字幕形式與短拍節奏</h2>
       <ul>
         <li><strong>字型與傾斜效果</strong>：採用開源 <strong><code>Noto Sans TC</code>（字重 900 極粗體）</strong>，搭配微幅水平傾斜 <code>skewX(-6deg)</code> 增加動感（刻意不用斜體字，避免中文字筆畫變形）。</li>
-        <li><strong>配色與底框</strong>：使用<strong>深焙 85% 半透明（<code>rgba(51, 37, 29, 0.85)</code>）圓角膠囊底框</strong>；一般字幕為<strong>雪白（<code>#FFFFFF</code>）</strong>，關鍵重點句自動切換為<strong>蜜金（<code>#F9C442</code>）＋金邊微光</strong>，在任何背景上都清晰好讀。</li>
+        <li><strong>配色與底框</strong>：使用<strong>深焙 85% 半透明（<code>rgba(46, 32, 25, 0.85)</code>）圓角膠囊底框</strong>；一般字幕為<strong>雪白（<code>#FFFFFF</code>）</strong>，關鍵重點句自動切換為<strong>暖蜜金（<code>#F5BE3B</code>）＋金邊微光</strong>，在任何背景上都清晰好讀。</li>
         <li><strong>斷句與節奏</strong>：採<strong>短拍快切</strong>，一拍約 <strong>1 秒、每拍 5–7 字</strong>（語速約每秒 5.5–6 字），配合自動去停頓跳剪，讓手機觀眾一眼掃過去就能看懂。</li>
         <li><strong>燒錄與防遮臉</strong>：字幕直接燒錄進 <code>1080×1920</code> MP4 畫面裡（並另附 <code>.srt</code> 備份），預設落在人臉下方安全區（<code>layout.caption_y</code> 可依每支片精調，絕不擋下巴或臉部）。</li>
       </ul>
@@ -692,7 +692,7 @@ th button{
       <ul>
         <li><strong>高密度視覺圖解</strong>：就算是真人出鏡口播，每支 60 秒短片也維持 <strong>5–8 張連續動態概念圖解小卡</strong>（約每 5–8 秒切換一次），讓觀眾邊聽邊抓結構，畫面不單調。</li>
         <li><strong>手機放大字級規格</strong>：卡片寬度達 <strong>920px</strong>（公開模式避開右側按鈕為 780px），主標題放大到 <strong>48–50px</strong>、標籤與打勾重點膠囊 <strong>28–32px</strong>，在手機小螢幕上也能毫不費力看清楚。</li>
-        <li><strong>暖紙色系卡片設計</strong>：採用<strong>宣紙白（<code>#F7F5F1</code>）</strong>底色＋細沙邊框＋頂端語意色條（預設<strong>柿橘</strong>、正向／對照用<strong>芽綠</strong>、迷思／反例用<strong>胭脂紅</strong>），重點打勾膠囊隨講者語速逐項彈出。</li>
+        <li><strong>暖紙色系卡片設計</strong>：採用<strong>暖宣紙（<code>#F8F5F0</code>）</strong>底色＋細沙邊框＋頂端語意色條（預設<strong>焦糖焙棕</strong>、正向／對照用<strong>鮮芽綠</strong>、迷思／反例用<strong>深胭脂紅</strong>），重點打勾膠囊隨講者語速逐項彈出。</li>
         <li><strong>強制不遮頭臉＋全螢幕程式動畫插卡</strong>：平時卡片固定在頭頂上方安全區（<code>layout.card_top</code>），講到核心觀念的 <strong>2.5–4 秒</strong>直接切進<strong>全螢幕 1080×1920 逐格程式動畫插卡</strong>（<code>flow</code> 流程拆解／<code>compare</code> 迷思對比／<code>mindmap</code> 放射心智圖／<code>bars</code> 數據長條圖），講完再切回真人臉，不擋臉又極具動感。</li>
       </ul>
     </div>
@@ -727,7 +727,7 @@ th button{
       <strong>🎨 提醒：這只是我的個人風格範本，你可以直接跟自己的 AI（Muse）對話改成你喜歡的樣子！</strong><br>
       例如貼完影片後補一句：「<em>我想把風格改成科技深藍配螢光青、字幕改無底框白字黑邊、背景音樂換成 calm 平靜曲風、不要叮聲音效，請幫我改完直接出預覽圖</em>」，Muse 就會自動修改模板配色與參數，變成 100% 屬於你的專屬風格！
     </div>
-    <p data-fallback>Arry 個人 Vlog 風格總覽：暖紙宣紙白 #F7F5F1＋深焙 #33251D＋柿橘 #B7591B＋蜜金 #F9C442 等 28 色系統；Noto Sans TC 900 微斜短拍字幕燒錄於人臉下方；920px 放大概念字卡 5–8 張不壓頭；人聲 -14 LUFS 為主、BGM 低人聲 16–25 dB 且說話自動再壓 5–9 dB、叮聲音效 -16 LUFS。使用者皆可直接與自己的 AI 對話修改成個人喜愛風格。</p>
+    <p data-fallback>Arry 個人 Vlog 風格總覽：暖宣紙 #F8F5F0＋深焙暗場 #2E2019＋焦糖焙棕 #964B23＋暖蜜金 #F5BE3B 等 28 色系統；Noto Sans TC 900 微斜短拍字幕燒錄於人臉下方；920px 放大概念字卡 5–8 張不壓頭；人聲 -14 LUFS 為主、BGM 低人聲 16–25 dB 且說話自動再壓 5–9 dB、叮聲音效 -16 LUFS。使用者皆可直接與自己的 AI 對話修改成個人喜愛風格。</p>
   </section>
 
   <!-- SLIDE 10: Feed Repo to Muse (Stepper + Copy Prompt) -->
@@ -807,7 +807,7 @@ th button{
     <span class="copy-status" id="end-copy-status" aria-live="polite"></span>
     <div>
       <button type="button" id="toggle-checklist" aria-expanded="false" aria-controls="final-checklist" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)">展開 5 分鐘上手完整檢核清單 ▾</button>
-      <div id="final-checklist" hidden style="margin-top:.8rem;padding:1rem 1.25rem;border-radius:12px;background:rgba(255,255,255,.1);color:#F7F5F1">
+      <div id="final-checklist" hidden style="margin-top:.8rem;padding:1rem 1.25rem;border-radius:12px;background:rgba(255,255,255,.1);color:#F8F5F0">
         <ol style="margin:0;padding-left:1.3rem;display:grid;gap:.4rem">
           <li><strong>裝好 Muse</strong>：iOS／Android 認明 <code>Muse from Meta</code>（Meta Platforms, Inc.）；macOS 官網下載桌面版；Windows 從 Microsoft Store 下載 <code>Muse from Meta</code>（或開 <code>muse.ai</code> 網頁版）。</li>
           <li><strong>領 10 億符元</strong>：加入後 <strong>48 小時內</strong> 進「設定」輸入推薦碼 <strong><code>EL2XJ5</code></strong>，確認獎勵入帳。</li>
